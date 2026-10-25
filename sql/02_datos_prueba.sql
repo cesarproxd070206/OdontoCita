@@ -179,7 +179,7 @@ INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unit
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Radiografía periapical'), 1, 35.00),
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Resina simple'),          1, 120.00);
 INSERT INTO pago (id_atencion, monto, metodo, referencia, fecha_hora, id_usuario)
-VALUES (@aten, 205.00, N'YAPE_PLIN', N'Operación 4815', DATEADD(MINUTE, 515, CAST(@ayer AS DATETIME2(0))), @recep);
+VALUES (@aten, 205.00, N'YAPE_PLIN', N'00004815', DATEADD(MINUTE, 515, CAST(@ayer AS DATETIME2(0))), @recep);
 
 -- 2) María Quispe con la Dra. Rojas: profilaxis + flúor -> PENDIENTE
 SET @cita = (SELECT id_cita FROM cita WHERE fecha = @ayer AND id_odontologo = @rojas AND hora_inicio = '08:30');
