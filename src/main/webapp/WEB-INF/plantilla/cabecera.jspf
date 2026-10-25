@@ -13,8 +13,10 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/odontocita.css">
 </head>
 <body class="d-flex flex-column min-vh-100">
+<%-- Para quien usa el teclado: aparece con la primera tecla Tab y salta el menú (WCAG 2.4.1) --%>
+<a class="visually-hidden-focusable btn btn-light position-absolute m-2" href="#contenido">Saltar al contenido</a>
 <%@ include file="/WEB-INF/plantilla/menu.jspf" %>
-<main class="container py-4 flex-grow-1">
+<main id="contenido" class="container py-4 flex-grow-1" tabindex="-1">
 <c:if test="${not empty sessionScope.mensaje}">
     <div class="alert alert-${sessionScope.mensaje.tipo} alert-dismissible fade show" role="${sessionScope.mensaje.tipo == 'danger' ? 'alert' : 'status'}">
         <i class="bi ${sessionScope.mensaje.tipo == 'danger' ? 'bi-exclamation-circle' : 'bi-check-circle'}" aria-hidden="true"></i>

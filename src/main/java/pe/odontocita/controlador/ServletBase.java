@@ -26,6 +26,15 @@ public abstract class ServletBase extends HttpServlet {
         return Integer.parseInt(request.getParameter(parametro));
     }
 
+    /** ?pagina=N de las listas; sin número, o con uno mal escrito, la primera. */
+    protected static int numeroDePagina(HttpServletRequest request) {
+        try {
+            return Integer.parseInt(request.getParameter("pagina"));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
     protected static void mostrar(HttpServletRequest request, HttpServletResponse response, String vista)
             throws ServletException, IOException {
         request.getRequestDispatcher("/WEB-INF/vistas/" + vista).forward(request, response);

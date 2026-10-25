@@ -37,6 +37,7 @@ public class UsuarioServlet extends ServletBase {
                 default:
                     request.setAttribute("usuarios", negocio.listar(usuario(request)));
                     request.setAttribute("nombres", negocio.nombresDeOdontologos(usuario(request)));
+                    request.setAttribute("roles", negocio.roles(usuario(request)));
                     mostrar(request, response, "admin/usuario-lista.jsp");
             }
         } catch (AccesoDenegadoException e) {

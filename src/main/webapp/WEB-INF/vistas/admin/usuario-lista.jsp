@@ -42,4 +42,18 @@
     </div>
 </div>
 
+<%-- Tabla rol: solo se lista. Los roles son fijos porque los permisos del sistema dependen de ellos --%>
+<section class="mt-4" aria-labelledby="titulo-roles">
+    <h2 class="h6 mb-2" id="titulo-roles">Roles del sistema</h2>
+    <ul class="list-group list-group-horizontal-md small">
+        <c:forEach var="r" items="${roles}">
+            <li class="list-group-item flex-fill">
+                <span class="badge text-bg-light border font-monospace">${r.codigo}</span>
+                <c:out value="${r.descripcion}"/>
+            </li>
+        </c:forEach>
+    </ul>
+    <p class="small text-secondary mt-2 mb-0">Los roles son fijos: cada uno tiene sus permisos programados en el sistema.</p>
+</section>
+
 <%@ include file="/WEB-INF/plantilla/pie.jspf" %>

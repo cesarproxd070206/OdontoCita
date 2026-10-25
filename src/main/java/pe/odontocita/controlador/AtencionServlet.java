@@ -125,14 +125,8 @@ public class AtencionServlet extends ServletBase {
         if (!"pendientes".equals(estado) && !"pagadas".equals(estado)) {
             estado = "todas";
         }
-        int pagina;
-        try {
-            pagina = Integer.parseInt(request.getParameter("pagina"));
-        } catch (NumberFormatException e) {
-            pagina = 1;
-        }
         request.setAttribute("estado", estado);
-        request.setAttribute("pagina", negocio.listar(estado, pagina, usuario));
+        request.setAttribute("pagina", negocio.listar(estado, numeroDePagina(request), usuario));
         mostrar(request, response, "atencion/lista.jsp");
     }
 

@@ -96,26 +96,8 @@
         </div>
 
         <%-- Paginación: conserva la búsqueda y el estado --%>
-        <c:if test="${pagina.totalPaginas > 1}">
-            <nav class="mt-3" aria-label="Páginas de pacientes">
-                <ul class="pagination justify-content-center mb-0">
-                    <li class="page-item ${pagina.hayAnterior ? '' : 'disabled'}">
-                        <c:url var="anterior" value="/pacientes"><c:param name="q" value="${q}"/><c:param name="estado" value="${estado}"/><c:param name="pagina" value="${pagina.numero - 1}"/></c:url>
-                        <a class="page-link" href="${anterior}" aria-label="Página anterior">&laquo;</a>
-                    </li>
-                    <c:forEach var="n" begin="1" end="${pagina.totalPaginas}">
-                        <c:url var="enlace" value="/pacientes"><c:param name="q" value="${q}"/><c:param name="estado" value="${estado}"/><c:param name="pagina" value="${n}"/></c:url>
-                        <li class="page-item ${n == pagina.numero ? 'active' : ''}">
-                            <a class="page-link" href="${enlace}" ${n == pagina.numero ? 'aria-current="page"' : ''}>${n}</a>
-                        </li>
-                    </c:forEach>
-                    <li class="page-item ${pagina.haySiguiente ? '' : 'disabled'}">
-                        <c:url var="siguiente" value="/pacientes"><c:param name="q" value="${q}"/><c:param name="estado" value="${estado}"/><c:param name="pagina" value="${pagina.numero + 1}"/></c:url>
-                        <a class="page-link" href="${siguiente}" aria-label="Página siguiente">&raquo;</a>
-                    </li>
-                </ul>
-            </nav>
-        </c:if>
+        <c:url var="urlPaginas" value="/pacientes"><c:param name="q" value="${q}"/><c:param name="estado" value="${estado}"/><c:param name="pagina" value=""/></c:url>
+        <%@ include file="/WEB-INF/plantilla/paginacion.jspf" %>
     </c:otherwise>
 </c:choose>
 

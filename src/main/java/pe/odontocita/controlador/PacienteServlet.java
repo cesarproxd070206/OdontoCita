@@ -2,18 +2,15 @@ package pe.odontocita.controlador;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import pe.odontocita.modelo.Paciente;
 import pe.odontocita.negocio.AccesoDenegadoException;
 import pe.odontocita.negocio.FormularioPaciente;
 import pe.odontocita.negocio.NegocioException;
 import pe.odontocita.negocio.PacienteNegocio;
 import pe.odontocita.negocio.ValidacionException;
 import pe.odontocita.seguridad.UsuarioSesion;
-import pe.odontocita.util.Mensaje;
 import pe.odontocita.util.Reloj;
 
 /**
@@ -23,9 +20,7 @@ import pe.odontocita.util.Reloj;
  * Después de cada POST se redirige (patrón PRG), así recargar la página no graba dos veces.
  */
 @WebServlet("/pacientes")
-public class PacienteServlet extends HttpServlet {
-
-    private static final String VISTAS = "/WEB-INF/vistas/paciente/";
+public class PacienteServlet extends ServletBase {
 
     private final PacienteNegocio negocio = new PacienteNegocio();
 
@@ -33,28 +28,22 @@ public class PacienteServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         UsuarioSesion usuario = usuario(request);
-        String accion = request.getParameter("accion") == null ? "listar" : request.getParameter("accion");
         try {
-            switch (accion) {
+            switch (accion(request, "listar")) {
                 case "nuevo":
-                    if (!negocio.puedeEditar(usuario)) {
-                        throw new AccesoDenegadoException();
-                    }
-                    mostrarFormulario(request, response, new FormularioPaciente());
+                    exigirRecepcion(usuario);
+                    formulario(request, response, new FormularioPaciente());
                     break;
                 case "editar":
-                    if (!negocio.puedeEditar(usuario)) {
-                        throw new AccesoDenegadoException();
-                    }
-                    Paciente aEditar = negocio.obtener(id(request), usuario);
-                    mostrarFormulario(request, response, FormularioPaciente.de(aEditar));
+                    exigirRecepcion(usuario);
+                    formulario(request, response, FormularioPaciente.de(negocio.obtener(entero(request, "id"), usuario)));
                     break;
                 case "ver":
-                    int id = id(request);
+                    int id = entero(request, "id");
                     request.setAttribute("paciente", negocio.obtener(id, usuario));
                     request.setAttribute("citas", negocio.historial(id, usuario));
                     request.setAttribute("puedeEditar", negocio.puedeEditar(usuario));
-                    request.getRequestDispatcher(VISTAS + "ver.jsp").forward(request, response);
+                    mostrar(request, response, "paciente/ver.jsp");
                     break;
                 default:
                     listar(request, response, usuario);
@@ -64,8 +53,8 @@ public class PacienteServlet extends HttpServlet {
         } catch (NumberFormatException e) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         } catch (NegocioException e) {
-            Mensaje.error(request.getSession(), e.getMessage());
-            response.sendRedirect(request.getContextPath() + "/pacientes");
+            error(request, e.getMessage());
+            ir(request, response, "/pacientes");
         }
     }
 
@@ -73,23 +62,22 @@ public class PacienteServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         UsuarioSesion usuario = usuario(request);
-        String accion = request.getParameter("accion") == null ? "" : request.getParameter("accion");
         try {
-            switch (accion) {
+            switch (accion(request, "")) {
                 case "guardar":
                     guardar(request, response, usuario);
                     break;
                 case "desactivar":
                 case "activar":
-                    int id = id(request);
+                    int id = entero(request, "id");
+                    boolean activar = "activar".equals(accion(request, ""));
                     try {
-                        negocio.cambiarEstado(id, "activar".equals(accion), usuario);
-                        Mensaje.exito(request.getSession(),
-                                "activar".equals(accion) ? "Paciente activado." : "Paciente desactivado.");
+                        negocio.cambiarEstado(id, activar, usuario);
+                        exito(request, activar ? "Paciente activado." : "Paciente desactivado.");
                     } catch (NegocioException e) {
-                        Mensaje.error(request.getSession(), e.getMessage());
+                        error(request, e.getMessage());
                     }
-                    response.sendRedirect(request.getContextPath() + "/pacientes?accion=ver&id=" + id);
+                    ir(request, response, "/pacientes?accion=ver&id=" + id);
                     break;
                 default:
                     response.sendError(HttpServletResponse.SC_BAD_REQUEST);
@@ -108,17 +96,11 @@ public class PacienteServlet extends HttpServlet {
         if (!"inactivos".equals(estado) && !"todos".equals(estado)) {
             estado = "activos";  // valor por defecto, también si en la URL viene uno inventado
         }
-        int pagina;
-        try {
-            pagina = Integer.parseInt(request.getParameter("pagina"));
-        } catch (NumberFormatException e) {
-            pagina = 1;  // sin número, o con un número mal escrito: primera página
-        }
         request.setAttribute("q", buscar);
         request.setAttribute("estado", estado);
-        request.setAttribute("pagina", negocio.buscar(buscar, estado, pagina, usuario));
+        request.setAttribute("pagina", negocio.buscar(buscar, estado, numeroDePagina(request), usuario));
         request.setAttribute("puedeEditar", negocio.puedeEditar(usuario));
-        request.getRequestDispatcher(VISTAS + "lista.jsp").forward(request, response);
+        mostrar(request, response, "paciente/lista.jsp");
     }
 
     private void guardar(HttpServletRequest request, HttpServletResponse response, UsuarioSesion usuario)
@@ -126,30 +108,28 @@ public class PacienteServlet extends HttpServlet {
         FormularioPaciente formulario = FormularioPaciente.desde(request.getParameterMap());
         try {
             int id = negocio.guardar(formulario, usuario);
-            Mensaje.exito(request.getSession(), formulario.isNuevo() ? "Paciente registrado." : "Cambios guardados.");
-            response.sendRedirect(request.getContextPath() + "/pacientes?accion=ver&id=" + id);
+            exito(request, formulario.isNuevo() ? "Paciente registrado." : "Cambios guardados.");
+            ir(request, response, "/pacientes?accion=ver&id=" + id);
         } catch (ValidacionException e) {
             // Se vuelve al formulario con lo que escribió y un mensaje junto a cada campo con error
             request.setAttribute("errores", e.getErrores());
-            mostrarFormulario(request, response, formulario);
+            formulario(request, response, formulario);
         } catch (NegocioException e) {
-            Mensaje.error(request.getSession(), e.getMessage());
-            response.sendRedirect(request.getContextPath() + "/pacientes");
+            error(request, e.getMessage());
+            ir(request, response, "/pacientes");
         }
     }
 
-    private void mostrarFormulario(HttpServletRequest request, HttpServletResponse response, FormularioPaciente f)
+    private void formulario(HttpServletRequest request, HttpServletResponse response, FormularioPaciente f)
             throws ServletException, IOException {
         request.setAttribute("f", f);
         request.setAttribute("hoyIso", Reloj.hoy().toString());  // tope del calendario de nacimiento
-        request.getRequestDispatcher(VISTAS + "formulario.jsp").forward(request, response);
+        mostrar(request, response, "paciente/formulario.jsp");
     }
 
-    private static int id(HttpServletRequest request) {
-        return Integer.parseInt(request.getParameter("id"));
-    }
-
-    private static UsuarioSesion usuario(HttpServletRequest request) {
-        return (UsuarioSesion) request.getSession().getAttribute(UsuarioSesion.ATRIBUTO);
+    private void exigirRecepcion(UsuarioSesion usuario) {
+        if (!negocio.puedeEditar(usuario)) {
+            throw new AccesoDenegadoException();
+        }
     }
 }

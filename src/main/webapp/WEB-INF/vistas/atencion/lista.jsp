@@ -62,19 +62,7 @@
 <c:if test="${pagina.total > 0}">
     <p class="small text-secondary mt-2 mb-0">Mostrando ${pagina.desde}–${pagina.hasta} de ${pagina.total}</p>
 </c:if>
-<c:if test="${pagina.totalPaginas > 1}">
-    <nav aria-label="Páginas" class="mt-2">
-        <ul class="pagination pagination-sm">
-            <li class="page-item ${pagina.hayAnterior ? '' : 'disabled'}">
-                <a class="page-link" href="${ctx}/atenciones?estado=${estado}&amp;pagina=${pagina.numero - 1}">Anterior</a></li>
-            <c:forEach var="n" begin="1" end="${pagina.totalPaginas}">
-                <li class="page-item ${n == pagina.numero ? 'active' : ''}">
-                    <a class="page-link" href="${ctx}/atenciones?estado=${estado}&amp;pagina=${n}" ${n == pagina.numero ? 'aria-current="page"' : ''}>${n}</a></li>
-            </c:forEach>
-            <li class="page-item ${pagina.haySiguiente ? '' : 'disabled'}">
-                <a class="page-link" href="${ctx}/atenciones?estado=${estado}&amp;pagina=${pagina.numero + 1}">Siguiente</a></li>
-        </ul>
-    </nav>
-</c:if>
+<c:url var="urlPaginas" value="/atenciones"><c:param name="estado" value="${estado}"/><c:param name="pagina" value=""/></c:url>
+<%@ include file="/WEB-INF/plantilla/paginacion.jspf" %>
 
 <%@ include file="/WEB-INF/plantilla/pie.jspf" %>

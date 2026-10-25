@@ -106,13 +106,7 @@ public class PagoServlet extends ServletBase {
 
     private void pendientes(HttpServletRequest request, HttpServletResponse response, UsuarioSesion usuario)
             throws ServletException, IOException {
-        int pagina;
-        try {
-            pagina = Integer.parseInt(request.getParameter("pagina"));
-        } catch (NumberFormatException e) {
-            pagina = 1;
-        }
-        request.setAttribute("pagina", atenciones.listar("pendientes", pagina, usuario));
+        request.setAttribute("pagina", atenciones.listar("pendientes", numeroDePagina(request), usuario));
         request.setAttribute("puedeCobrar", negocio.puedeCobrar(usuario));
         mostrar(request, response, "pago/pendientes.jsp");
     }

@@ -1,0 +1,22 @@
+<%--
+    Paginación de las listas (pacientes, atenciones, cobros). Antes de incluirla, la página tiene ${pagina}
+    (util.Pagina) y arma la URL base, que termina en "pagina=" (c:url conserva los filtros y codifica las tildes):
+        <c:url var="urlPaginas" value="/pacientes"><c:param name="q" value="${q}"/><c:param name="pagina" value=""/></c:url>
+--%>
+<c:if test="${pagina.totalPaginas > 1}">
+    <nav class="mt-3" aria-label="Páginas">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item ${pagina.hayAnterior ? '' : 'disabled'}">
+                <a class="page-link" href="${urlPaginas}${pagina.numero - 1}" aria-label="Página anterior">&laquo;</a>
+            </li>
+            <c:forEach var="n" begin="1" end="${pagina.totalPaginas}">
+                <li class="page-item ${n == pagina.numero ? 'active' : ''}">
+                    <a class="page-link" href="${urlPaginas}${n}" ${n == pagina.numero ? 'aria-current="page"' : ''}>${n}</a>
+                </li>
+            </c:forEach>
+            <li class="page-item ${pagina.haySiguiente ? '' : 'disabled'}">
+                <a class="page-link" href="${urlPaginas}${pagina.numero + 1}" aria-label="Página siguiente">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</c:if>

@@ -10,6 +10,7 @@ import org.mindrot.jbcrypt.BCrypt;
 import pe.odontocita.dao.UsuarioDAO;
 import pe.odontocita.modelo.CodigoRol;
 import pe.odontocita.modelo.Odontologo;
+import pe.odontocita.modelo.Rol;
 import pe.odontocita.modelo.Usuario;
 import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.Transaccion;
@@ -23,6 +24,12 @@ public class UsuarioNegocio {
     public List<Usuario> listar(UsuarioSesion usuario) {
         exigirAdmin(usuario);
         return Transaccion.resultado(em -> new UsuarioDAO(em).listar());
+    }
+
+    /** Los tres roles del sistema. Son fijos (el código depende de ellos): solo se listan, no se editan. */
+    public List<Rol> roles(UsuarioSesion usuario) {
+        exigirAdmin(usuario);
+        return Transaccion.resultado(em -> new UsuarioDAO(em).roles());
     }
 
     /** Nombre del odontólogo de cada cuenta de odontólogo, para mostrarlo en la lista (id de usuario -> nombre). */

@@ -61,6 +61,10 @@ public class UsuarioDAO {
                 .getSingleResult() > 0;
     }
 
+    public List<Rol> roles() {
+        return em.createQuery("SELECT r FROM Rol r ORDER BY r.id", Rol.class).getResultList();
+    }
+
     public Rol rol(CodigoRol codigo) {
         return em.createQuery("SELECT r FROM Rol r WHERE r.codigo = :codigo", Rol.class)
                 .setParameter("codigo", codigo)

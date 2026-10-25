@@ -21,6 +21,7 @@ public final class ValidacionAdmin {
     private static final Pattern UNA_LETRA = Pattern.compile(".*\\p{L}.*");
     private static final Pattern UN_DIGITO = Pattern.compile(".*\\d.*");
     private static final Pattern NUMERO = Pattern.compile("\\d{1,9}");
+    private static final Pattern DIA = Pattern.compile("[1-7]");
     private static final Pattern PRECIO =Pattern.compile("\\d{1,5}([.,]\\d{1,2})?");
     private static final BigDecimal PRECIO_MAXIMO = new BigDecimal("99999.99");
 
@@ -124,7 +125,7 @@ public final class ValidacionAdmin {
     /** Un intervalo de horario: día 1–7, horas válidas dentro de 06:00–22:00 y de al menos 30 minutos. */
     public static Map<String, String> horario(Formulario f) {
         Map<String, String> errores = new LinkedHashMap<>();
-        if (!f.get("dia").matches("[1-7]")) {
+        if (!DIA.matcher(f.get("dia")).matches()) {
             errores.put("dia", "Elige el día.");
         }
         LocalTime inicio = hora(f.get("inicio"));
