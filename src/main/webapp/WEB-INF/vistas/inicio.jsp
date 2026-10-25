@@ -40,7 +40,8 @@
                 <div class="card-body d-flex align-items-center gap-3">
                     <div class="icono"><i class="bi bi-cash-coin"></i></div>
                     <div>
-                        <div class="text-secondary small">Atenciones por cobrar</div>
+                        <%-- stretched-link: toda la tarjeta lleva a la lista de cobros --%>
+                        <a class="text-secondary small stretched-link text-decoration-none" href="${pageContext.request.contextPath}/pagos">Atenciones por cobrar</a>
                         <div class="fs-3 fw-semibold">${porCobrar}</div>
                     </div>
                 </div>

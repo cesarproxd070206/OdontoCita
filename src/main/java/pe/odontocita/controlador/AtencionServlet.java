@@ -18,6 +18,7 @@ import pe.odontocita.negocio.AtencionNegocio;
 import pe.odontocita.negocio.AtencionYaRegistradaException;
 import pe.odontocita.negocio.FormularioAtencion;
 import pe.odontocita.negocio.NegocioException;
+import pe.odontocita.negocio.PagoNegocio;
 import pe.odontocita.negocio.ValidacionException;
 import pe.odontocita.seguridad.UsuarioSesion;
 
@@ -30,6 +31,7 @@ import pe.odontocita.seguridad.UsuarioSesion;
 public class AtencionServlet extends ServletBase {
 
     private final AtencionNegocio negocio = new AtencionNegocio();
+    private final PagoNegocio pagos = new PagoNegocio();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -139,6 +141,9 @@ public class AtencionServlet extends ServletBase {
         request.setAttribute("a", atencion);
         request.setAttribute("verClinico", negocio.puedeVerClinico(usuario));
         request.setAttribute("puedeCorregir", negocio.puedeCorregir(atencion, usuario));
+        // Lo del cobro solo lo ven admin y recepción (el odontólogo no entra a /pagos)
+        request.setAttribute("puedeCobrar", atencion.isPendiente() && pagos.puedeCobrar(usuario));
+        request.setAttribute("pago", atencion.isPendiente() ? null : pagos.deAtencion(atencion.getId(), usuario));
         mostrar(request, response, "atencion/ver.jsp");
     }
 

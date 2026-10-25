@@ -15,11 +15,14 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import pe.odontocita.util.Reloj;
 
 @Entity
 @Table(name = "pago")
 public class Pago {
+
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,6 +52,16 @@ public class Pago {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
+
+    /** Número de la constancia: C-000012. */
+    public String getNumero() {
+        return id == null ? "" : String.format("C-%06d", id);
+    }
+
+    /** "25/10/2026 10:15". */
+    public String getFechaHoraTexto() {
+        return fechaHora == null ? "" : fechaHora.format(FECHA_HORA);
+    }
 
     @PrePersist
     void alCrear() {

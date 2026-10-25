@@ -37,7 +37,8 @@
                             ${u.odontologo ? 'Mis atenciones' : 'Atenciones'}</a>
                     </li>
                     <c:if test="${u.admin or u.recepcion}">
-                        <li class="nav-item"><a class="nav-link disabled" href="${ctx}/pagos"><i class="bi bi-cash-coin"></i> Cobros</a></li>
+                        <li class="nav-item"><a class="nav-link ${rutaActual == '/pagos' ? 'active' : ''}" href="${ctx}/pagos"
+                            ${rutaActual == '/pagos' ? 'aria-current="page"' : ''}><i class="bi bi-cash-coin" aria-hidden="true"></i> Cobros</a></li>
                         <li class="nav-item"><a class="nav-link disabled" href="${ctx}/reportes"><i class="bi bi-file-earmark-pdf"></i> Reportes</a></li>
                     </c:if>
                     <c:if test="${u.admin}">

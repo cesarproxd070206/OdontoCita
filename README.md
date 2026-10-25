@@ -14,7 +14,8 @@ Producto académico final del curso Desarrollo de Aplicaciones (USS, 2026-II).
 ## Instalación
 
 **Requisitos:** JDK 21, Apache Tomcat 11, SQL Server 2022 (Express sirve) con TCP/IP activo en el puerto 1433,
-NetBeans 22 (o Maven 3.9).
+NetBeans 22 (o Maven 3.9). La primera compilación necesita internet para bajar las librerías: casi todas vienen de
+Maven Central, y la versión de OpenPDF que usa JasperReports, del repositorio de Jaspersoft (ya está en el `pom.xml`).
 
 1. **Base de datos.** En SSMS, o desde la carpeta `sql`:
    ```

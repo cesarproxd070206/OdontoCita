@@ -17,6 +17,15 @@
         <%@ include file="/WEB-INF/plantilla/estado-pago.jspf" %>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <c:if test="${puedeCobrar}">
+            <a class="btn btn-odonto" href="${ctx}/pagos?accion=cobrar&amp;atencion=${a.id}">
+                <i class="bi bi-cash-coin" aria-hidden="true"></i> Cobrar</a>
+        </c:if>
+        <c:if test="${not empty pago}">
+            <a class="btn btn-odonto" href="${ctx}/pagos?accion=constancia&amp;atencion=${a.id}" target="_blank" rel="noopener">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Constancia (PDF)
+                <span class="visually-hidden">(se abre en otra pestaña)</span></a>
+        </c:if>
         <c:if test="${puedeCorregir}">
             <a class="btn btn-outline-secondary" href="${ctx}/atenciones?accion=corregir&amp;id=${a.id}">
                 <i class="bi bi-pencil" aria-hidden="true"></i> Corregir</a>
@@ -48,6 +57,20 @@
                     <dt class="col-5 fw-normal text-secondary">Motivo</dt>
                     <dd class="col-7 mb-0"><c:out value="${empty cita.motivo ? '—' : cita.motivo}"/></dd>
                 </dl>
+                <%-- Cobro: solo admin y recepción --%>
+                <c:if test="${not empty pago}">
+                    <h3 class="h6 text-secondary mt-4 mb-2">Cobro</h3>
+                    <dl class="row small mb-0">
+                        <dt class="col-5 fw-normal text-secondary">Constancia</dt>
+                        <dd class="col-7">${pago.numero}</dd>
+                        <dt class="col-5 fw-normal text-secondary">Cobrado</dt>
+                        <dd class="col-7">${pago.fechaHoraTexto}</dd>
+                        <dt class="col-5 fw-normal text-secondary">Medio</dt>
+                        <dd class="col-7">${pago.metodo.texto}<c:if test="${not empty pago.referencia}"> · <span class="font-monospace"><c:out value="${pago.referencia}"/></span></c:if></dd>
+                        <dt class="col-5 fw-normal text-secondary">Por</dt>
+                        <dd class="col-7 mb-0"><c:out value="${pago.usuario.username}"/></dd>
+                    </dl>
+                </c:if>
                 <%-- Observaciones: dato clínico, solo para el odontólogo --%>
                 <c:if test="${verClinico}">
                     <h3 class="h6 text-secondary mt-4 mb-2">Observaciones clínicas</h3>
