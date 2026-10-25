@@ -1,0 +1,7 @@
+</main>
+<footer class="border-top py-3 text-center text-secondary small">
+    OdontoCita · Desarrollo de Aplicaciones · USS 2026-II
+</footer>
+<script src="${pageContext.request.contextPath}/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

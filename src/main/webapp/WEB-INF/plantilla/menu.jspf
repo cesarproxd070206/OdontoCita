@@ -1,0 +1,27 @@
+<%--
+    Menú principal. En la parte 2 cada opción se mostrará solo al rol que tiene permiso.
+    Las opciones en gris son de partes que todavía no se construyen.
+--%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<nav class="navbar navbar-expand-lg navbar-dark bg-odonto shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="${ctx}/inicio">
+            <i class="bi bi-heart-pulse"></i> OdontoCita
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="${ctx}/inicio"><i class="bi bi-house"></i> Inicio</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="${ctx}/pacientes"><i class="bi bi-people"></i> Pacientes</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="${ctx}/citas"><i class="bi bi-calendar-week"></i> Agenda</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="${ctx}/atenciones"><i class="bi bi-clipboard2-pulse"></i> Atenciones</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="${ctx}/pagos"><i class="bi bi-cash-coin"></i> Cobros</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="${ctx}/reportes"><i class="bi bi-file-earmark-pdf"></i> Reportes</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="${ctx}/admin/usuarios"><i class="bi bi-gear"></i> Administración</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>

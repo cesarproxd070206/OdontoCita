@@ -1,0 +1,40 @@
+/* Colores propios de OdontoCita sobre Bootstrap */
+:root {
+    --odonto: #0f766e;        /* verde azulado */
+    --odonto-oscuro: #115e59;
+    --odonto-claro: #ccfbf1;
+}
+
+body {
+    background-color: #f6f8fa;
+}
+
+.bg-odonto {
+    background-color: var(--odonto);
+}
+
+.text-odonto {
+    color: var(--odonto);
+}
+
+.btn-odonto {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--odonto);
+    --bs-btn-border-color: var(--odonto);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--odonto-oscuro);
+    --bs-btn-hover-border-color: var(--odonto-oscuro);
+}
+
+/* Tarjetas de cifras del panel */
+.tarjeta-cifra .icono {
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .75rem;
+    background-color: var(--odonto-claro);
+    color: var(--odonto);
+    font-size: 1.5rem;
+}
