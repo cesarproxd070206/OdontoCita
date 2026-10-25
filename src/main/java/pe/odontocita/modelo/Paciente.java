@@ -27,11 +27,19 @@ public class Paciente {
     @Column(nullable = false, length = 80)
     private String apellidos;
 
-    @Column(length = 20)
+    /** Celular de 9 dígitos que empieza en 9. */
+    @Column(length = 9)
     private String telefono;
+
+    @Column(length = 100)
+    private String correo;
 
     @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
+
+    /** Dato clínico: el odontólogo lo ve antes de atender. */
+    @Column(length = 250)
+    private String alergias;
 
     @Column(nullable = false)
     private boolean activo = true;
@@ -74,6 +82,22 @@ public class Paciente {
 
     public void setTelefono(String telefono) {
         this.telefono = telefono;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        this.correo = correo;
+    }
+
+    public String getAlergias() {
+        return alergias;
+    }
+
+    public void setAlergias(String alergias) {
+        this.alergias = alergias;
     }
 
     public LocalDate getFechaNacimiento() {

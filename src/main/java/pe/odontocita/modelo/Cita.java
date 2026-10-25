@@ -49,6 +49,10 @@ public class Cita {
     @Column(length = 200)
     private String motivo;
 
+    /** Solo se llena cuando la cita se cancela (RF09). */
+    @Column(name = "motivo_cancelacion", length = 200)
+    private String motivoCancelacion;
+
     /** Usuario de recepción que registró la cita. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "creado_por", nullable = false)
@@ -122,6 +126,14 @@ public class Cita {
 
     public void setMotivo(String motivo) {
         this.motivo = motivo;
+    }
+
+    public String getMotivoCancelacion() {
+        return motivoCancelacion;
+    }
+
+    public void setMotivoCancelacion(String motivoCancelacion) {
+        this.motivoCancelacion = motivoCancelacion;
     }
 
     public Usuario getCreadoPor() {

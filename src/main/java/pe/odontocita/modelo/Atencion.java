@@ -10,7 +10,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
@@ -35,10 +34,6 @@ public class Atencion {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_cita", nullable = false, unique = true)
     private Cita cita;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_odontologo", nullable = false)
-    private Odontologo odontologo;
 
     @Column(name = "fecha_hora", nullable = false)
     private LocalDateTime fechaHora;
@@ -94,12 +89,9 @@ public class Atencion {
         this.cita = cita;
     }
 
+    /** El odontólogo de la atención es el de su cita; no se guarda dos veces. */
     public Odontologo getOdontologo() {
-        return odontologo;
-    }
-
-    public void setOdontologo(Odontologo odontologo) {
-        this.odontologo = odontologo;
+        return cita.getOdontologo();
     }
 
     public LocalDateTime getFechaHora() {

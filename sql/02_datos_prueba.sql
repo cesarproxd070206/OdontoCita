@@ -118,6 +118,12 @@ INSERT INTO paciente (dni, nombres, apellidos, telefono, fecha_nacimiento) VALUE
     (N'48912367', N'Natalia',   N'Salazar Vera',      N'933222111', '1989-05-17'),
     (N'72581439', N'Héctor',    N'Benites Soto',      N'922111000', '1994-01-09');
 
+-- Algunos pacientes con correo y alergias (el odontólogo las ve antes de atender)
+UPDATE paciente SET correo = N'carlos.mendoza@correo.pe', alergias = N'Penicilina' WHERE dni = N'45128763';
+UPDATE paciente SET correo = N'maria.quispe@correo.pe'                             WHERE dni = N'47236981';
+UPDATE paciente SET alergias = N'Látex'                                            WHERE dni = N'46872315';
+UPDATE paciente SET correo = N'diego.castro@correo.pe', alergias = N'Lidocaína'    WHERE dni = N'74592618';
+
 -- -------------------------------------------------------------
 -- Citas: ayer (cerradas), hoy y mañana (programadas)
 -- -------------------------------------------------------------
@@ -165,8 +171,8 @@ DECLARE @cita INT, @aten INT;
 
 -- 1) Carlos Mendoza con la Dra. Rojas: consulta + radiografía + resina simple -> PAGADA
 SET @cita = (SELECT id_cita FROM cita WHERE fecha = @ayer AND id_odontologo = @rojas AND hora_inicio = '08:00');
-INSERT INTO atencion (id_cita, id_odontologo, fecha_hora, observaciones, total, estado_pago)
-VALUES (@cita, @rojas, DATEADD(MINUTE, 480, CAST(@ayer AS DATETIME2(0))), N'Caries en pieza 36. Se restaura.', 205.00, N'PAGADA');
+INSERT INTO atencion (id_cita, fecha_hora, observaciones, total, estado_pago)
+VALUES (@cita, DATEADD(MINUTE, 480, CAST(@ayer AS DATETIME2(0))), N'Caries en pieza 36. Se restaura.', 205.00, N'PAGADA');
 SET @aten = SCOPE_IDENTITY();
 INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unitario) VALUES
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Consulta y diagnóstico'), 1, 50.00),
@@ -177,8 +183,8 @@ VALUES (@aten, 205.00, N'YAPE_PLIN', N'Operación 4815', DATEADD(MINUTE, 515, CA
 
 -- 2) María Quispe con la Dra. Rojas: profilaxis + flúor -> PENDIENTE
 SET @cita = (SELECT id_cita FROM cita WHERE fecha = @ayer AND id_odontologo = @rojas AND hora_inicio = '08:30');
-INSERT INTO atencion (id_cita, id_odontologo, fecha_hora, observaciones, total)
-VALUES (@cita, @rojas, DATEADD(MINUTE, 510, CAST(@ayer AS DATETIME2(0))), N'Sarro moderado.', 120.00);
+INSERT INTO atencion (id_cita, fecha_hora, observaciones, total)
+VALUES (@cita, DATEADD(MINUTE, 510, CAST(@ayer AS DATETIME2(0))), N'Sarro moderado.', 120.00);
 SET @aten = SCOPE_IDENTITY();
 INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unitario) VALUES
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Profilaxis'),          1, 80.00),
@@ -186,8 +192,8 @@ INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unit
 
 -- 3) Rosa Chávez con el Dr. Vega: control de ortodoncia -> PENDIENTE
 SET @cita = (SELECT id_cita FROM cita WHERE fecha = @ayer AND id_odontologo = @vega AND hora_inicio = '09:00');
-INSERT INTO atencion (id_cita, id_odontologo, fecha_hora, observaciones, total)
-VALUES (@cita, @vega, DATEADD(MINUTE, 545, CAST(@ayer AS DATETIME2(0))), N'Se cambia arco superior.', 150.00);
+INSERT INTO atencion (id_cita, fecha_hora, observaciones, total)
+VALUES (@cita, DATEADD(MINUTE, 545, CAST(@ayer AS DATETIME2(0))), N'Se cambia arco superior.', 150.00);
 SET @aten = SCOPE_IDENTITY();
 INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unitario) VALUES
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Control de ortodoncia'), 1, 150.00);
