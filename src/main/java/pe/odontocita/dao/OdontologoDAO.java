@@ -25,6 +25,16 @@ public class OdontologoDAO {
                 .getResultList();
     }
 
+    /** Solo los activos, con su especialidad (para elegir en la agenda). */
+    public List<Odontologo> activos() {
+        return em.createQuery("""
+                SELECT o FROM Odontologo o
+                JOIN FETCH o.especialidad
+                WHERE o.activo = true
+                ORDER BY o.apellidos, o.nombres""", Odontologo.class)
+                .getResultList();
+    }
+
     public Odontologo buscarPorId(int id) {
         return em.createQuery("""
                 SELECT o FROM Odontologo o
@@ -38,7 +48,7 @@ public class OdontologoDAO {
 
     /**
      * Lee al odontólogo y bloquea su fila hasta que termine la transacción.
-     * Todo lo que cambia su disponibilidad (horarios, desactivarlo, y en la Parte 5 agendar citas) pasa por aquí:
+     * Todo lo que cambia su disponibilidad (horarios, desactivarlo, agendar, reprogramar o cambiar el estado de una cita) pasa por aquí:
      * así dos operaciones sobre el mismo odontólogo nunca se cruzan, la segunda espera a la primera.
      */
     public Odontologo bloquear(int id) {

@@ -15,6 +15,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import pe.odontocita.util.Reloj;
 
 @Entity
 @Table(name = "pago")
@@ -52,7 +53,7 @@ public class Pago {
     @PrePersist
     void alCrear() {
         if (fechaHora == null) {
-            fechaHora = LocalDateTime.now();
+            fechaHora = Reloj.ahora();
         }
     }
 

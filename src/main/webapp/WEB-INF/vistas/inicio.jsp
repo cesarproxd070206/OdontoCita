@@ -79,8 +79,9 @@
 
 <%-- Citas de hoy --%>
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white fw-semibold">
-        <i class="bi bi-clock"></i> ${u.odontologo ? 'Mis citas de hoy' : 'Citas de hoy'}
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock" aria-hidden="true"></i> ${u.odontologo ? 'Mis citas de hoy' : 'Citas de hoy'}</span>
+        <a class="small fw-normal" href="${pageContext.request.contextPath}/citas">Ver la agenda <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
     <c:choose>
         <c:when test="${empty citasHoy}">
@@ -112,7 +113,7 @@
                             </td>
                             <c:if test="${not u.odontologo}"><td><c:out value="${c.odontologo.nombreCompleto}"/></td></c:if>
                             <td class="text-secondary"><c:out value="${c.motivo}"/></td>
-                            <td><span class="badge estado-${c.estado}">${fn:replace(c.estado, '_', ' ')}</span></td>
+                            <td><span class="badge estado-${c.estado}">${c.estado.texto}</span></td>
                         </tr>
                     </c:forEach>
                     </tbody>

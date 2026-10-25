@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import pe.odontocita.util.Reloj;
 
 /** Maestro: la atención de una cita. Sus detalles se guardan junto con ella (cascade). */
 @Entity
@@ -61,7 +62,7 @@ public class Atencion {
     @PrePersist
     void alCrear() {
         if (fechaHora == null) {
-            fechaHora = LocalDateTime.now();
+            fechaHora = Reloj.ahora();
         }
     }
 

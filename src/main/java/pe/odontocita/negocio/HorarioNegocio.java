@@ -3,7 +3,6 @@ package pe.odontocita.negocio;
 import static pe.odontocita.negocio.EspecialidadNegocio.exigirAdmin;
 
 import jakarta.persistence.PersistenceException;
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +12,7 @@ import pe.odontocita.modelo.Cita;
 import pe.odontocita.modelo.HorarioOdontologo;
 import pe.odontocita.modelo.Odontologo;
 import pe.odontocita.seguridad.UsuarioSesion;
+import pe.odontocita.util.Reloj;
 import pe.odontocita.util.Transaccion;
 
 /**
@@ -77,7 +77,7 @@ public class HorarioNegocio {
             }
             if (!activo) {
                 long fuera = citasQueQuedarianFuera(h, dao.deOdontologo(idOdontologo),
-                        dao.citasProgramadasDesde(idOdontologo, LocalDate.now()));
+                        dao.citasProgramadasDesde(idOdontologo, Reloj.hoy()));
                 if (fuera > 0) {
                     throw new NegocioException("No se puede desactivar: " + fuera
                             + " cita(s) programada(s) quedarían fuera del horario. Reprográmalas primero.");

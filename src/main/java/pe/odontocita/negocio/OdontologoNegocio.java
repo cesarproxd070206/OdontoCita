@@ -3,8 +3,6 @@ package pe.odontocita.negocio;
 import static pe.odontocita.negocio.EspecialidadNegocio.exigirAdmin;
 
 import jakarta.persistence.PersistenceException;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import org.mindrot.jbcrypt.BCrypt;
@@ -16,6 +14,7 @@ import pe.odontocita.modelo.Especialidad;
 import pe.odontocita.modelo.Odontologo;
 import pe.odontocita.modelo.Usuario;
 import pe.odontocita.seguridad.UsuarioSesion;
+import pe.odontocita.util.Reloj;
 import pe.odontocita.util.Transaccion;
 
 /**
@@ -106,7 +105,7 @@ public class OdontologoNegocio {
             if (o == null) {
                 throw new NegocioException("El odontólogo no existe.");
             }
-            long pendientes = dao.citasPendientes(id, LocalDate.now(), LocalTime.now());
+            long pendientes = dao.citasPendientes(id, Reloj.hoy(), Reloj.ahora().toLocalTime());
             if (!activo && pendientes > 0) {
                 throw new NegocioException("No se puede desactivar: tiene " + pendientes
                         + " cita(s) programada(s). Reprográmalas o cancélalas primero.");

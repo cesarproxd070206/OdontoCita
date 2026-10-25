@@ -12,10 +12,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import pe.odontocita.util.Reloj;
 
 @Entity
 @Table(name = "cita")
@@ -69,10 +71,35 @@ public class Cita {
         return fecha == null ? "" : fecha.format(FECHA);
     }
 
+    /** "08:00–08:30". */
+    public String getHorasTexto() {
+        return horaInicio + "–" + horaFin;
+    }
+
+    /** Minutos que dura la cita. */
+    public long getDuracion() {
+        return Duration.between(horaInicio, horaFin).toMinutes();
+    }
+
+    /** RN04: solo una cita PROGRAMADA cambia de fecha o de estado. */
+    public boolean isProgramada() {
+        return estado == EstadoCita.PROGRAMADA;
+    }
+
+    /** Se cancela si está programada y todavía no empieza. Si ya pasó y el paciente no vino, es inasistencia. */
+    public boolean puedeCancelar(LocalDateTime ahora) {
+        return isProgramada() && ahora.isBefore(fecha.atTime(horaInicio));
+    }
+
+    /** RN04: la inasistencia se marca recién cuando pasó la hora de fin. */
+    public boolean puedeMarcarInasistencia(LocalDateTime ahora) {
+        return isProgramada() && !ahora.isBefore(fecha.atTime(horaFin));
+    }
+
     @PrePersist
     void alCrear() {
         if (creadoEn == null) {
-            creadoEn = LocalDateTime.now();
+            creadoEn = Reloj.ahora();
         }
     }
 

@@ -19,7 +19,10 @@
         </c:choose>
     </div>
     <c:if test="${puedeEditar}">
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <c:if test="${paciente.activo}">
+                <a class="btn btn-odonto" href="${ctx}/citas?accion=nueva&amp;paciente=${paciente.id}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Agendar cita</a>
+            </c:if>
             <a class="btn btn-outline-secondary" href="${ctx}/pacientes?accion=editar&amp;id=${paciente.id}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
             <form method="post" action="${ctx}/pacientes" class="m-0"
                   onsubmit="return confirm('${paciente.activo ? '¿Desactivar a este paciente? No podrá recibir nuevas citas.' : '¿Volver a activar a este paciente?'}');">
@@ -100,7 +103,7 @@
                                     <td class="text-nowrap">${c.horaInicio}</td>
                                     <c:if test="${not u.odontologo}"><td><c:out value="${c.odontologo.nombreCompleto}"/></td></c:if>
                                     <td class="text-secondary"><c:out value="${c.motivo}"/></td>
-                                    <td><span class="badge estado-${c.estado}">${fn:replace(c.estado, '_', ' ')}</span></td>
+                                    <td><span class="badge estado-${c.estado}">${c.estado.texto}</span></td>
                                 </tr>
                             </c:forEach>
                             </tbody>

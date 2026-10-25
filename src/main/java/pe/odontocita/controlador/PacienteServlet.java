@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.time.LocalDate;
 import pe.odontocita.modelo.Paciente;
 import pe.odontocita.negocio.AccesoDenegadoException;
 import pe.odontocita.negocio.FormularioPaciente;
@@ -15,6 +14,7 @@ import pe.odontocita.negocio.PacienteNegocio;
 import pe.odontocita.negocio.ValidacionException;
 import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.Mensaje;
+import pe.odontocita.util.Reloj;
 
 /**
  * RF07: módulo de pacientes. La acción va en el parámetro "accion":
@@ -141,7 +141,7 @@ public class PacienteServlet extends HttpServlet {
     private void mostrarFormulario(HttpServletRequest request, HttpServletResponse response, FormularioPaciente f)
             throws ServletException, IOException {
         request.setAttribute("f", f);
-        request.setAttribute("hoyIso", LocalDate.now().toString());  // tope del calendario de nacimiento
+        request.setAttribute("hoyIso", Reloj.hoy().toString());  // tope del calendario de nacimiento
         request.getRequestDispatcher(VISTAS + "formulario.jsp").forward(request, response);
     }
 

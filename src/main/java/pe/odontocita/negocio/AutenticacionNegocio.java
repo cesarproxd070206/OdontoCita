@@ -1,6 +1,5 @@
 package pe.odontocita.negocio;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 import org.mindrot.jbcrypt.BCrypt;
 import pe.odontocita.dao.UsuarioDAO;
@@ -8,6 +7,7 @@ import pe.odontocita.modelo.CodigoRol;
 import pe.odontocita.modelo.Odontologo;
 import pe.odontocita.modelo.Usuario;
 import pe.odontocita.seguridad.UsuarioSesion;
+import pe.odontocita.util.Reloj;
 import pe.odontocita.util.Transaccion;
 
 /** Inicio de sesión (RF01). */
@@ -56,7 +56,7 @@ public class AutenticacionNegocio {
                 nombre = odontologo.getNombreCompleto();
             }
 
-            usuario.setUltimoAcceso(LocalDateTime.now());
+            usuario.setUltimoAcceso(Reloj.ahora());
             return new UsuarioSesion(usuario.getId(), usuario.getUsername(), nombre, rol, idOdontologo);
         });
     }

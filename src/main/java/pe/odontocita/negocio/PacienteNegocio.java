@@ -3,8 +3,6 @@ package pe.odontocita.negocio;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceException;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +12,7 @@ import pe.odontocita.modelo.Paciente;
 import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.JPA;
 import pe.odontocita.util.Pagina;
+import pe.odontocita.util.Reloj;
 import pe.odontocita.util.Transaccion;
 
 /**
@@ -85,7 +84,7 @@ public class PacienteNegocio {
     /** Registra un paciente nuevo o guarda los cambios de uno existente. Devuelve su id. */
     public int guardar(FormularioPaciente formulario, UsuarioSesion usuario) {
         exigirRecepcion(usuario);
-        Map<String, String> errores = ValidacionPaciente.validar(formulario, LocalDate.now());
+        Map<String, String> errores = ValidacionPaciente.validar(formulario, Reloj.hoy());
         if (!errores.isEmpty()) {
             throw new ValidacionException(errores);
         }
@@ -139,11 +138,12 @@ public class PacienteNegocio {
             EntityTransaction tx = em.getTransaction();
             try {
                 tx.begin();
-                Paciente paciente = dao.buscarPorId(id);
+                // Bloqueado: si a la vez le están agendando una cita, se espera y luego se cuenta con ella
+                Paciente paciente = dao.bloquear(id);
                 if (paciente == null) {
                     throw new NegocioException("El paciente no existe.");
                 }
-                if (!activo && dao.citasPendientes(id, LocalDate.now(), LocalTime.now()) > 0) {
+                if (!activo && dao.citasPendientes(id, Reloj.hoy(), Reloj.ahora().toLocalTime()) > 0) {
                     throw new NegocioException("No se puede desactivar: el paciente tiene citas programadas. "
                             + "Cancélalas o reprográmalas primero.");
                 }

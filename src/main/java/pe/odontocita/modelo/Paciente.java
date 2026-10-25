@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.Period;
+import pe.odontocita.util.Reloj;
 
 @Entity
 @Table(name = "paciente")
@@ -59,7 +60,7 @@ public class Paciente {
 
     /** Edad en años cumplidos, o null si no se registró la fecha de nacimiento. */
     public Integer getEdad() {
-        return fechaNacimiento == null ? null : Period.between(fechaNacimiento, LocalDate.now()).getYears();
+        return fechaNacimiento == null ? null : Period.between(fechaNacimiento, Reloj.hoy()).getYears();
     }
 
     public Integer getId() {

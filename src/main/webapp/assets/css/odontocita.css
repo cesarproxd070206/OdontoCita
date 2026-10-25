@@ -44,11 +44,27 @@ body {
     background-color: var(--odonto);
 }
 
-/* Estados de la cita */
-.estado-PROGRAMADA { background-color: #0d6efd; }
-.estado-ATENDIDA   { background-color: #198754; }
-.estado-CANCELADA  { background-color: #6c757d; }
-.estado-NO_ASISTIO { background-color: #dc3545; }
+/* Estados de la cita: el mismo color en la insignia y en la franja de la fila de la agenda */
+:root {
+    --estado-programada: #0d6efd;
+    --estado-atendida: #198754;
+    --estado-cancelada: #6c757d;
+    --estado-no-asistio: #dc3545;
+}
+.estado-PROGRAMADA { background-color: var(--estado-programada); }
+.estado-ATENDIDA   { background-color: var(--estado-atendida); }
+.estado-CANCELADA  { background-color: var(--estado-cancelada); }
+.estado-NO_ASISTIO { background-color: var(--estado-no-asistio); }
+
+.tabla-agenda tr > td:first-child { border-left: .25rem solid transparent; }
+.tabla-agenda tr.cita-PROGRAMADA > td:first-child { border-left-color: var(--estado-programada); }
+.tabla-agenda tr.cita-ATENDIDA > td:first-child   { border-left-color: var(--estado-atendida); }
+.tabla-agenda tr.cita-CANCELADA > td:first-child  { border-left-color: var(--estado-cancelada); }
+.tabla-agenda tr.cita-NO_ASISTIO > td:first-child { border-left-color: var(--estado-no-asistio); }
+/* Una cita cancelada ya no ocupa la hora: se ve atenuada */
+.tabla-agenda tr.cita-CANCELADA > td:not(:last-child) { color: var(--bs-secondary-color); }
+
+.filtro-odontologo { flex: 1 1 14rem; max-width: 20rem; }
 
 /* Ancho máximo de los formularios cortos (en pantallas grandes no se estiran de borde a borde) */
 .form-angosto { max-width: 40rem; }

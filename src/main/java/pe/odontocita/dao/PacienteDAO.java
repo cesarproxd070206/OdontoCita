@@ -1,6 +1,7 @@
 package pe.odontocita.dao;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,6 +24,29 @@ public class PacienteDAO {
 
     public Paciente buscarPorId(int id) {
         return em.find(Paciente.class, id);
+    }
+
+    /**
+     * Lee al paciente y bloquea su fila hasta que termine la transacción.
+     * Agendarle una cita y desactivarlo pasan por aquí: si ocurren a la vez, el segundo espera al primero.
+     */
+    public Paciente bloquear(int id) {
+        return em.find(Paciente.class, id, LockModeType.PESSIMISTIC_WRITE);
+    }
+
+    /** Solo el id del paciente con ese DNI (o null), sin cargarlo: se carga después, ya bloqueado. */
+    public Integer idPorDni(String dni) {
+        return em.createQuery("SELECT p.id FROM Paciente p WHERE p.dni = :dni", Integer.class)
+                .setParameter("dni", dni)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    /** Pacientes activos por apellido, para la lista de sugerencias al agendar. */
+    public List<Paciente> activos() {
+        return em.createQuery("SELECT p FROM Paciente p WHERE p.activo = true ORDER BY p.apellidos, p.nombres", Paciente.class)
+                .getResultList();
     }
 
     public void registrar(Paciente paciente) {
