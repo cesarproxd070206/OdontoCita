@@ -95,6 +95,9 @@ public class UsuarioNegocio {
                 throw new NegocioException("Debe quedar al menos un administrador activo.");
             }
             u.setActivo(activo);
+            if (activo) {
+                u.desbloquear();  // al reactivarla, empieza sin fallos pendientes
+            }
         });
     }
 
@@ -111,6 +114,7 @@ public class UsuarioNegocio {
                 throw new NegocioException("El usuario no existe.");
             }
             u.setPasswordHash(BCrypt.hashpw(f.get("clave"), BCrypt.gensalt(10)));
+            u.desbloquear();  // con la clave nueva ya puede entrar, aunque estuviera bloqueada
         });
     }
 }

@@ -55,7 +55,11 @@ CREATE TABLE usuario (
     id_rol        INT           NOT NULL CONSTRAINT fk_usuario_rol REFERENCES rol (id_rol),
     activo        BIT           NOT NULL CONSTRAINT df_usuario_activo DEFAULT 1,
     ultimo_acceso DATETIME2(0)  NULL,
-    CONSTRAINT chk_usuario_username CHECK (LEN(username) >= 4 AND username NOT LIKE N'% %')
+    -- Bloqueo tras varias contraseñas equivocadas seguidas (contra quien prueba claves al azar)
+    intentos_fallidos INT       NOT NULL CONSTRAINT df_usuario_intentos DEFAULT 0,
+    bloqueado_hasta   DATETIME2(0) NULL,
+    CONSTRAINT chk_usuario_username CHECK (LEN(username) >= 4 AND username NOT LIKE N'% %'),
+    CONSTRAINT chk_usuario_intentos CHECK (intentos_fallidos >= 0)
 );
 CREATE INDEX idx_usuario_rol ON usuario (id_rol);
 

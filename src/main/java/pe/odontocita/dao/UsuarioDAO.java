@@ -17,10 +17,16 @@ public class UsuarioDAO {
         this.em = em;
     }
 
-    /** Trae el usuario con su rol en la misma consulta (JOIN FETCH). */
-    public Optional<Usuario> buscarPorUsername(String username) {
-        return em.createQuery("SELECT u FROM Usuario u JOIN FETCH u.rol WHERE u.username = :username", Usuario.class)
+    /**
+     * Para el login: el usuario con su fila bloqueada hasta el fin de la transacción.
+     * Si llegan dos intentos a la vez, el segundo espera: ningún fallo se pierde al contarlos.
+     * Sin JOIN FETCH a propósito: así se bloquea solo la fila del usuario y no la de su rol
+     * (si no, los logins de todos los usuarios de ese rol se esperarían entre sí).
+     */
+    public Optional<Usuario> buscarParaLogin(String username) {
+        return em.createQuery("SELECT u FROM Usuario u WHERE u.username = :username", Usuario.class)
                 .setParameter("username", username)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .getResultStream()
                 .findFirst();
     }

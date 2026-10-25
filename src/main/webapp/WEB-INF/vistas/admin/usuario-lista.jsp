@@ -27,7 +27,12 @@
                     <td><c:out value="${cu.rol.descripcion}"/></td>
                     <td><c:out value="${empty nombres[cu.id] ? '—' : nombres[cu.id]}"/></td>
                     <td class="small text-secondary">${empty cu.ultimoAcceso ? 'Nunca' : fn:replace(cu.ultimoAcceso, 'T', ' ')}</td>
-                    <td><c:set var="activo" value="${cu.activo}"/><%@ include file="/WEB-INF/plantilla/estado.jspf" %></td>
+                    <td><c:set var="activo" value="${cu.activo}"/><%@ include file="/WEB-INF/plantilla/estado.jspf" %>
+                        <c:if test="${cu.bloqueadaAhora}">
+                            <span class="badge text-bg-warning"><i class="bi bi-lock" aria-hidden="true"></i> Bloqueada</span>
+                            <div class="small text-secondary">Restablece su contraseña para desbloquearla.</div>
+                        </c:if>
+                    </td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-sm btn-outline-secondary" href="${ctx}/admin/usuarios?accion=clave&amp;id=${cu.id}"><i class="bi bi-key" aria-hidden="true"></i> Contraseña</a>
                         <c:if test="${cu.id != sessionScope.usuario.idUsuario}">

@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import pe.odontocita.util.Reloj;
 
 @Entity
 @Table(name = "usuario")
@@ -36,6 +37,49 @@ public class Usuario {
 
     @Column(name = "ultimo_acceso")
     private LocalDateTime ultimoAcceso;
+
+    /** Contraseñas equivocadas seguidas desde el último acceso correcto. */
+    @Column(name = "intentos_fallidos", nullable = false)
+    private int intentosFallidos;
+
+    /** Mientras no llegue esta hora, la cuenta no puede entrar (ni con la contraseña correcta). */
+    @Column(name = "bloqueado_hasta")
+    private LocalDateTime bloqueadoHasta;
+
+    /** Tras 5 contraseñas equivocadas seguidas, la cuenta se bloquea 15 minutos. */
+    public static final int MAX_INTENTOS = 5;
+    public static final int MINUTOS_BLOQUEO = 15;
+
+    public boolean estaBloqueado(LocalDateTime ahora) {
+        return bloqueadoHasta != null && ahora.isBefore(bloqueadoHasta);
+    }
+
+    /** Una contraseña equivocada más. Al llegar a 5 se bloquea y el contador vuelve a cero. */
+    public void registrarFallo(LocalDateTime ahora) {
+        intentosFallidos++;
+        if (intentosFallidos >= MAX_INTENTOS) {
+            bloqueadoHasta = ahora.plusMinutes(MINUTOS_BLOQUEO);
+            intentosFallidos = 0;
+        }
+    }
+
+    /** Entró bien: se olvidan los fallos anteriores. */
+    public void registrarAcceso(LocalDateTime ahora) {
+        ultimoAcceso = ahora;
+        intentosFallidos = 0;
+        bloqueadoHasta = null;
+    }
+
+    /** El administrador la desbloquea (al restablecer la contraseña o al activarla). */
+    public void desbloquear() {
+        intentosFallidos = 0;
+        bloqueadoHasta = null;
+    }
+
+    /** Para la lista de usuarios: ¿está bloqueada ahora mismo? */
+    public boolean isBloqueadaAhora() {
+        return estaBloqueado(Reloj.ahora());
+    }
 
     public Integer getId() {
         return id;
@@ -77,7 +121,11 @@ public class Usuario {
         return ultimoAcceso;
     }
 
-    public void setUltimoAcceso(LocalDateTime ultimoAcceso) {
-        this.ultimoAcceso = ultimoAcceso;
+    public int getIntentosFallidos() {
+        return intentosFallidos;
+    }
+
+    public LocalDateTime getBloqueadoHasta() {
+        return bloqueadoHasta;
     }
 }

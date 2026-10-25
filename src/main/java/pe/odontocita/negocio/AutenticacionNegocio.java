@@ -1,5 +1,6 @@
 package pe.odontocita.negocio;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import org.mindrot.jbcrypt.BCrypt;
 import pe.odontocita.dao.UsuarioDAO;
@@ -10,11 +11,14 @@ import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.Reloj;
 import pe.odontocita.util.Transaccion;
 
-/** Inicio de sesión (RF01). */
+/** Inicio de sesión (RF01), con bloqueo tras varias contraseñas equivocadas seguidas. */
 public class AutenticacionNegocio {
 
     /** Mismo mensaje si el usuario no existe o la clave está mal: así no se revela qué usuarios existen. */
     static final String DATOS_INCORRECTOS = "Usuario o contraseña incorrectos.";
+
+    static final String BLOQUEADA = "La cuenta está bloqueada " + Usuario.MINUTOS_BLOQUEO
+            + " minutos por varias contraseñas equivocadas. Vuelve a intentarlo más tarde o pide al administrador que restablezca tu contraseña.";
 
     /**
      * Hash de una clave cualquiera. Si el usuario no existe se compara igual contra este hash,
@@ -22,42 +26,56 @@ public class AutenticacionNegocio {
      */
     private static final String HASH_FICTICIO = BCrypt.hashpw("clave-ficticia", BCrypt.gensalt(10));
 
+    /** Lo que resultó del intento: la sesión si entró, o el mensaje de error. */
+    private record Intento(UsuarioSesion sesion, String error) {
+    }
+
     public UsuarioSesion autenticar(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isEmpty()) {
             throw new NegocioException("Escribe tu usuario y tu contraseña.");
         }
-
-        // Una transacción: si algo falla, no se registra el acceso
-        return Transaccion.resultado(em -> {
+        LocalDateTime ahora = Reloj.ahora();
+        // El error se avisa DESPUÉS de confirmar la transacción: si se lanzara adentro, se desharía
+        // también el contador de intentos fallidos y el bloqueo nunca llegaría.
+        Intento intento = Transaccion.resultado(em -> {
             UsuarioDAO usuarios = new UsuarioDAO(em);
-            Optional<Usuario> encontrado = usuarios.buscarPorUsername(username.trim());
+            Optional<Usuario> encontrado = usuarios.buscarParaLogin(username.trim());
             String hash = encontrado.map(Usuario::getPasswordHash).orElse(HASH_FICTICIO);
             boolean claveCorrecta = BCrypt.checkpw(password, hash);
 
-            if (encontrado.isEmpty() || !claveCorrecta) {
-                throw new NegocioException(DATOS_INCORRECTOS);
+            if (encontrado.isEmpty()) {
+                return new Intento(null, DATOS_INCORRECTOS);
             }
             Usuario usuario = encontrado.get();
+            // Bloqueada: no entra ni con la contraseña correcta, y mientras tanto no se cuentan más fallos
+            if (usuario.estaBloqueado(ahora)) {
+                return new Intento(null, BLOQUEADA);
+            }
+            if (!claveCorrecta) {
+                usuario.registrarFallo(ahora);
+                return new Intento(null, usuario.estaBloqueado(ahora) ? BLOQUEADA : DATOS_INCORRECTOS);
+            }
             if (!usuario.isActivo()) {
-                throw new NegocioException("Tu cuenta está desactivada. Consulta con el administrador.");
+                return new Intento(null, "Tu cuenta está desactivada. Consulta con el administrador.");
             }
 
             CodigoRol rol = usuario.getRol().getCodigo();
             String nombre = usuario.getUsername();
             Integer idOdontologo = null;
-
             if (rol == CodigoRol.ODONTOLOGO) {
-                Odontologo odontologo = usuarios.odontologoDe(usuario.getId())
-                        .orElseThrow(() -> new NegocioException("Tu cuenta no está asociada a ningún odontólogo."));
-                if (!odontologo.isActivo()) {
-                    throw new NegocioException("Tu cuenta está desactivada. Consulta con el administrador.");
+                Optional<Odontologo> odontologo = usuarios.odontologoDe(usuario.getId());
+                if (odontologo.isEmpty() || !odontologo.get().isActivo()) {
+                    return new Intento(null, "Tu cuenta está desactivada. Consulta con el administrador.");
                 }
-                idOdontologo = odontologo.getId();
-                nombre = odontologo.getNombreCompleto();
+                idOdontologo = odontologo.get().getId();
+                nombre = odontologo.get().getNombreCompleto();
             }
-
-            usuario.setUltimoAcceso(Reloj.ahora());
-            return new UsuarioSesion(usuario.getId(), usuario.getUsername(), nombre, rol, idOdontologo);
+            usuario.registrarAcceso(ahora);
+            return new Intento(new UsuarioSesion(usuario.getId(), usuario.getUsername(), nombre, rol, idOdontologo), null);
         });
+        if (intento.error() != null) {
+            throw new NegocioException(intento.error());
+        }
+        return intento.sesion();
     }
 }
