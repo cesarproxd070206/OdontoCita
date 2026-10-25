@@ -49,3 +49,7 @@ body {
 .estado-ATENDIDA   { background-color: #198754; }
 .estado-CANCELADA  { background-color: #6c757d; }
 .estado-NO_ASISTIO { background-color: #dc3545; }
+
+/* Ancho máximo de los formularios cortos (en pantallas grandes no se estiran de borde a borde) */
+.form-angosto { max-width: 40rem; }
+.form-mediano { max-width: 56rem; }

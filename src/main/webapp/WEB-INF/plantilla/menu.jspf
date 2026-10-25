@@ -40,14 +40,13 @@
                     </c:if>
                     <c:if test="${u.admin}">
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle ${fn:startsWith(rutaActual, '/admin') ? 'active' : ''}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-gear"></i> Administración</a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item disabled" href="${ctx}/admin/usuarios">Usuarios</a></li>
-                                <li><a class="dropdown-item disabled" href="${ctx}/admin/especialidades">Especialidades</a></li>
-                                <li><a class="dropdown-item disabled" href="${ctx}/admin/odontologos">Odontólogos</a></li>
-                                <li><a class="dropdown-item disabled" href="${ctx}/admin/horarios">Horarios</a></li>
-                                <li><a class="dropdown-item disabled" href="${ctx}/admin/tratamientos">Tratamientos</a></li>
+                                <li><a class="dropdown-item" href="${ctx}/admin/usuarios">Usuarios</a></li>
+                                <li><a class="dropdown-item" href="${ctx}/admin/especialidades">Especialidades</a></li>
+                                <li><a class="dropdown-item" href="${ctx}/admin/odontologos">Odontólogos</a></li>
+                                                                <li><a class="dropdown-item" href="${ctx}/admin/tratamientos">Tratamientos</a></li>
                             </ul>
                         </li>
                     </c:if>

@@ -38,6 +38,13 @@ public class HorarioOdontologo {
     @Column(nullable = false)
     private boolean activo = true;
 
+    private static final String[] DIAS = {"", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
+
+    /** "Lunes", "Martes"... para mostrarlo en las páginas. */
+    public String getDiaNombre() {
+        return diaSemana >= 1 && diaSemana <= 7 ? DIAS[diaSemana] : "";
+    }
+
     public Integer getId() {
         return id;
     }

@@ -1,0 +1,13 @@
+<%--
+    Botón para activar o desactivar un registro (POST con código CSRF).
+    Antes de incluirlo: <c:set var="accionUrl" value="..."/> <c:set var="idRegistro" value="..."/> <c:set var="activo" value="..."/>
+    y, si hace falta, un campo oculto más: <c:set var="extraNombre" value="odontologo"/> <c:set var="extraValor" value="3"/>.
+--%>
+<form method="post" action="${accionUrl}" class="d-inline m-0"
+      onsubmit="return confirm('${activo ? '¿Desactivar este registro?' : '¿Volver a activar este registro?'}');">
+    <input type="hidden" name="_csrf" value="${csrf}">
+    <input type="hidden" name="id" value="${idRegistro}">
+    <input type="hidden" name="accion" value="${activo ? 'desactivar' : 'activar'}">
+    <c:if test="${not empty extraNombre}"><input type="hidden" name="${extraNombre}" value="${extraValor}"></c:if>
+    <button type="submit" class="btn btn-sm ${activo ? 'btn-outline-danger' : 'btn-outline-success'}">${activo ? 'Desactivar' : 'Activar'}</button>
+</form>

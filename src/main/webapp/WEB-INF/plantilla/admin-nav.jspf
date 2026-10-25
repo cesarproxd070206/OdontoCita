@@ -1,0 +1,8 @@
+<%-- Pestañas de Administración. Antes de incluirla, la página define: <c:set var="seccion" value="usuarios"/> --%>
+<h1 class="h3 mb-3">Administración</h1>
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link ${seccion == 'usuarios' ? 'active' : ''}" ${seccion == 'usuarios' ? 'aria-current="page"' : ''} href="${pageContext.request.contextPath}/admin/usuarios">Usuarios</a></li>
+    <li class="nav-item"><a class="nav-link ${seccion == 'odontologos' ? 'active' : ''}" ${seccion == 'odontologos' ? 'aria-current="page"' : ''} href="${pageContext.request.contextPath}/admin/odontologos">Odontólogos y horarios</a></li>
+    <li class="nav-item"><a class="nav-link ${seccion == 'especialidades' ? 'active' : ''}" ${seccion == 'especialidades' ? 'aria-current="page"' : ''} href="${pageContext.request.contextPath}/admin/especialidades">Especialidades</a></li>
+    <li class="nav-item"><a class="nav-link ${seccion == 'tratamientos' ? 'active' : ''}" ${seccion == 'tratamientos' ? 'aria-current="page"' : ''} href="${pageContext.request.contextPath}/admin/tratamientos">Tratamientos</a></li>
+</ul>

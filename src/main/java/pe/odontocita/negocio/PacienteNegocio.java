@@ -14,6 +14,7 @@ import pe.odontocita.modelo.Paciente;
 import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.JPA;
 import pe.odontocita.util.Pagina;
+import pe.odontocita.util.Transaccion;
 
 /**
  * RF07: alta, consulta, edición, baja controlada y búsqueda de pacientes.
@@ -117,7 +118,7 @@ public class PacienteNegocio {
                     tx.rollback();
                 }
                 // Dos recepcionistas registran el mismo DNI a la vez: la base lo rechaza por el UNIQUE
-                if (violaRestriccion(e, "uq_paciente_dni")) {
+                if (Transaccion.violaRestriccion(e, "uq_paciente_dni")) {
                     throw new ValidacionException(Map.of("dni", "Ya hay un paciente registrado con ese DNI."));
                 }
                 throw e;
@@ -155,16 +156,6 @@ public class PacienteNegocio {
                 throw e;
             }
         }
-    }
-
-    /** ¿El error de la base vino de esa restricción? Se busca su nombre en la cadena de causas. */
-    static boolean violaRestriccion(Throwable error, String restriccion) {
-        for (Throwable e = error; e != null; e = e.getCause()) {
-            if (e.getMessage() != null && e.getMessage().contains(restriccion)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public boolean puedeEditar(UsuarioSesion usuario) {

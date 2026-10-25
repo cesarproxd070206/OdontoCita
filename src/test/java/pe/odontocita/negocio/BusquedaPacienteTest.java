@@ -37,7 +37,7 @@ class BusquedaPacienteTest {
         Exception sql = new Exception("Violation of UNIQUE KEY constraint 'uq_paciente_dni'");
         PersistenceException envuelta = new PersistenceException("error al confirmar", sql);
 
-        assertTrue(PacienteNegocio.violaRestriccion(envuelta, "uq_paciente_dni"));
-        assertFalse(PacienteNegocio.violaRestriccion(envuelta, "uq_usuario_username"));
+        assertTrue(pe.odontocita.util.Transaccion.violaRestriccion(envuelta, "uq_paciente_dni"));
+        assertFalse(pe.odontocita.util.Transaccion.violaRestriccion(envuelta, "uq_usuario_username"));
     }
 }

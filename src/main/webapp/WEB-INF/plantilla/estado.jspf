@@ -1,0 +1,5 @@
+<%-- Insignia Activo/Inactivo con texto e ícono (no solo color). Antes: <c:set var="activo" value="${x.activo}"/> --%>
+<c:choose>
+    <c:when test="${activo}"><span class="badge text-bg-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Activo</span></c:when>
+    <c:otherwise><span class="badge text-bg-secondary"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivo</span></c:otherwise>
+</c:choose>
