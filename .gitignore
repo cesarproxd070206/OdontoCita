@@ -1,0 +1,14 @@
+# Compilación de Maven
+target/
+
+# Configuración local de NetBeans
+nbproject/private/
+nbactions*.xml
+
+# Registros y archivos temporales
+*.log
+*.tmp
+
+# Windows
+Thumbs.db
+desktop.ini
