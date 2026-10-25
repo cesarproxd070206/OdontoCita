@@ -91,7 +91,7 @@ public class Atencion {
 
     /** El odontólogo de la atención es el de su cita; no se guarda dos veces. */
     public Odontologo getOdontologo() {
-        return cita.getOdontologo();
+        return cita == null ? null : cita.getOdontologo();
     }
 
     public LocalDateTime getFechaHora() {

@@ -11,7 +11,8 @@ import jakarta.persistence.Persistence;
  */
 public final class JPA {
 
-    private static EntityManagerFactory fabrica;
+    /** volatile: se asigna en el hilo que arranca la aplicación y se lee en los hilos de las peticiones. */
+    private static volatile EntityManagerFactory fabrica;
 
     private JPA() {
     }

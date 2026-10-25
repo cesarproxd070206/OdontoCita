@@ -26,6 +26,8 @@ public class LoginServlet extends HttpServlet {
         }
         if (request.getParameter("salio") != null) {
             request.setAttribute("aviso", "Cerraste sesión correctamente.");
+        } else if (request.getParameter("vencio") != null) {
+            request.setAttribute("error", "La página estuvo abierta mucho tiempo. Vuelve a escribir tus datos.");
         }
         mostrar(request, response);
     }

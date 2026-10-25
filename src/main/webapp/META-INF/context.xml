@@ -5,6 +5,9 @@
     El driver y su DLL están en C:\apache-tomcat-11.0.26\lib y \bin.
 -->
 <Context path="/OdontoCitaWeb">
+    <!-- SameSite=Lax: el navegador no manda la cookie de sesión en formularios que vienen de otros sitios (otra defensa contra CSRF) -->
+    <CookieProcessor sameSiteCookies="lax"/>
+
     <Resource name="jdbc/odontocita"
               auth="Container"
               type="javax.sql.DataSource"

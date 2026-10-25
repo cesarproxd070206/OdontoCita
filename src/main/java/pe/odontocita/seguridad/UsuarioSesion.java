@@ -9,6 +9,8 @@ import pe.odontocita.modelo.CodigoRol;
  */
 public class UsuarioSesion implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     public static final String ATRIBUTO = "usuario";
 
     private final int idUsuario;

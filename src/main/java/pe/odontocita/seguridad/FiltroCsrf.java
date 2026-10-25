@@ -40,7 +40,12 @@ public class FiltroCsrf implements Filter {
             String enviado = Objects.toString(request.getParameter(Csrf.PARAMETRO), "");
             // Comparación de tiempo constante: no deja adivinar el código letra por letra
             if (!MessageDigest.isEqual(codigo.getBytes(StandardCharsets.UTF_8), enviado.getBytes(StandardCharsets.UTF_8))) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                if ("/login".equals(ruta)) {
+                    // Lo normal aquí es que la sesión venció con el login abierto: se vuelve a mostrar con un aviso
+                    response.sendRedirect(request.getContextPath() + "/login?vencio");
+                } else {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                }
                 return;
             }
         }
