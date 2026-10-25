@@ -1,0 +1,126 @@
+<!-- RF15: ingresos del mes por tratamiento y por medio de pago. A4 vertical. Solo para el administrador. -->
+<jasperReport name="ingresos" pageWidth="595" pageHeight="842" columnWidth="523" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" whenNoDataType="AllSectionsNoDetail" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f01">
+	<style name="Base" default="true" fontName="DejaVu Sans" fontSize="9.0"/>
+	<style name="Etiqueta" fontName="DejaVu Sans" fontSize="8.0" forecolor="#5F6B76"/>
+	<style name="Encabezado" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" bold="true" forecolor="#115E59" backcolor="#CCFBF1"/>
+	<parameter name="MES" class="java.lang.String"/>
+	<parameter name="COBROS" class="java.lang.Integer"/>
+	<parameter name="TOTAL" class="java.math.BigDecimal"/>
+	<parameter name="EFECTIVO_N" class="java.lang.Integer"/>
+	<parameter name="EFECTIVO" class="java.math.BigDecimal"/>
+	<parameter name="YAPE_PLIN_N" class="java.lang.Integer"/>
+	<parameter name="YAPE_PLIN" class="java.math.BigDecimal"/>
+	<parameter name="TARJETA_N" class="java.lang.Integer"/>
+	<parameter name="TARJETA" class="java.math.BigDecimal"/>
+	<parameter name="EMITIDO" class="java.lang.String"/>
+	<field name="tratamiento" class="java.lang.String"/>
+	<field name="cantidad" class="java.lang.Integer"/>
+	<field name="monto" class="java.math.BigDecimal"/>
+	<field name="porcentaje" class="java.math.BigDecimal"/>
+	<title height="96">
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f02" x="0" y="0" width="300" height="24" forecolor="#0F766E" fontSize="18.0" bold="true">
+			<text><![CDATA[OdontoCita]]></text>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f03" x="0" y="24" width="300" height="16" fontSize="11.0">
+			<text><![CDATA[Ingresos del mes por tratamiento]]></text>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f04" x="300" y="4" width="223" height="20" fontSize="12.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{MES}]]></expression>
+		</element>
+		<element kind="line" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f05" x="0" y="46" width="523" height="1" forecolor="#0F766E"/>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f06" x="0" y="54" width="120" height="16" style="Etiqueta">
+			<text><![CDATA[Total cobrado]]></text>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f07" x="0" y="68" width="200" height="22" fontSize="15.0" bold="true" pattern="S/ #,##0.00">
+			<expression><![CDATA[$P{TOTAL}]]></expression>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f08" x="220" y="54" width="120" height="16" style="Etiqueta">
+			<text><![CDATA[Cobros]]></text>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f09" x="220" y="68" width="120" height="22" fontSize="15.0" bold="true">
+			<expression><![CDATA[$P{COBROS}]]></expression>
+		</element>
+	</title>
+	<columnHeader height="34">
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f10" x="0" y="0" width="523" height="16" fontSize="10.0" bold="true">
+			<text><![CDATA[Por tratamiento]]></text>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f11" x="0" y="18" width="283" height="16" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Tratamiento]]></text>
+			<box leftPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f12" x="283" y="18" width="70" height="16" hTextAlign="Right" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Veces]]></text>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f13" x="353" y="18" width="100" height="16" hTextAlign="Right" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Ingreso S/]]></text>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f14" x="453" y="18" width="70" height="16" hTextAlign="Right" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[% del total]]></text>
+			<box rightPadding="4"/>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="18">
+			<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f15" x="0" y="0" width="283" height="18" vTextAlign="Middle" textAdjust="StretchHeight">
+				<expression><![CDATA[$F{tratamiento}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f16" stretchType="ContainerHeight" x="283" y="0" width="70" height="18" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{cantidad}]]></expression>
+				<box rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f17" stretchType="ContainerHeight" x="353" y="0" width="100" height="18" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{monto}]]></expression>
+				<box rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f18" stretchType="ContainerHeight" x="453" y="0" width="70" height="18" pattern="0.0 '%'" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{porcentaje}]]></expression>
+				<box rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="20">
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f19" x="0" y="4" width="360" height="14" style="Etiqueta">
+			<expression><![CDATA["Documento interno · emitido el " + $P{EMITIDO}]]></expression>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f20" x="360" y="4" width="163" height="14" hTextAlign="Right" style="Etiqueta">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="150">
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f21" x="0" y="8" width="523" height="16" style="Etiqueta">
+			<expression><![CDATA[$P{COBROS} == 0 ? "No hubo cobros en este mes." : ""]]></expression>
+		</element>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f22" x="0" y="30" width="523" height="16" fontSize="10.0" bold="true">
+			<text><![CDATA[Por medio de pago]]></text>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f23" x="0" y="50" width="300" height="16">
+			<expression><![CDATA["Efectivo (" + $P{EFECTIVO_N} + ($P{EFECTIVO_N} == 1 ? " cobro)" : " cobros)")]]></expression>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f24" x="353" y="50" width="100" height="16" pattern="#,##0.00" hTextAlign="Right">
+			<expression><![CDATA[$P{EFECTIVO}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f25" x="0" y="68" width="300" height="16">
+			<expression><![CDATA["Yape / Plin (" + $P{YAPE_PLIN_N} + ($P{YAPE_PLIN_N} == 1 ? " cobro)" : " cobros)")]]></expression>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f26" x="353" y="68" width="100" height="16" pattern="#,##0.00" hTextAlign="Right">
+			<expression><![CDATA[$P{YAPE_PLIN}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f27" x="0" y="86" width="300" height="16">
+			<expression><![CDATA["Tarjeta (" + $P{TARJETA_N} + ($P{TARJETA_N} == 1 ? " cobro)" : " cobros)")]]></expression>
+		</element>
+		<element kind="textField" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f28" x="353" y="86" width="100" height="16" pattern="#,##0.00" hTextAlign="Right">
+			<expression><![CDATA[$P{TARJETA}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="line" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f29" x="0" y="112" width="523" height="1" forecolor="#D0D7DE"/>
+		<element kind="staticText" uuid="8c3a4d21-4f6b-4d2e-8a31-2b3c4d5e6f30" x="0" y="118" width="523" height="26" italic="true" style="Etiqueta">
+			<text><![CDATA[Cuenta los cobros por su fecha de pago. Las atenciones por cobrar no se incluyen. Cada tratamiento se cuenta con el precio del día en que se atendió, aunque después haya cambiado en el catálogo.]]></text>
+		</element>
+	</summary>
+</jasperReport>

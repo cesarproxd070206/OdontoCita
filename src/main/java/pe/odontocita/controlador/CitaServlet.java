@@ -225,11 +225,6 @@ public class CitaServlet extends ServletBase {
         return "/citas?fecha=" + fecha;
     }
 
-    private static String valor(HttpServletRequest request, String parametro) {
-        String valor = request.getParameter(parametro);
-        return valor == null ? "" : valor.trim();
-    }
-
     /** El parámetro como número, o null si no vino o no es un número (filtro "todos"). */
     private static Integer enteroOpcional(HttpServletRequest request, String parametro) {
         return enteroOpcional(valor(request, parametro));

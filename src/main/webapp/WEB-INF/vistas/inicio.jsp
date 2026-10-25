@@ -55,7 +55,7 @@
                     <div class="card-body d-flex align-items-center gap-3">
                         <div class="icono"><i class="bi bi-graph-up-arrow"></i></div>
                         <div>
-                            <div class="text-secondary small">Ingresos del mes</div>
+                            <a class="text-secondary small stretched-link text-decoration-none" href="${pageContext.request.contextPath}/reportes">Ingresos del mes</a>
                             <div class="fs-3 fw-semibold">S/ <fmt:formatNumber value="${ingresosMes}" minFractionDigits="2" maxFractionDigits="2"/></div>
                         </div>
                     </div>

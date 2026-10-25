@@ -26,6 +26,23 @@ public abstract class ServletBase extends HttpServlet {
         return Integer.parseInt(request.getParameter(parametro));
     }
 
+    /** El parámetro sin espacios de más, o "" si no vino. */
+    protected static String valor(HttpServletRequest request, String parametro) {
+        String valor = request.getParameter(parametro);
+        return valor == null ? "" : valor.trim();
+    }
+
+    /**
+     * Responde con un PDF. "inline": el navegador lo abre en una pestaña y desde ahí se imprime o se guarda.
+     * El nombre lo arma el Servlet solo con números y guiones (nunca con lo que escribió el usuario).
+     */
+    protected static void enviarPdf(HttpServletResponse response, String nombre, byte[] pdf) throws IOException {
+        response.setContentType("application/pdf");
+        response.setContentLength(pdf.length);
+        response.setHeader("Content-Disposition", "inline; filename=\"" + nombre + ".pdf\"");
+        response.getOutputStream().write(pdf);
+    }
+
     /** ?pagina=N de las listas; sin número, o con uno mal escrito, la primera. */
     protected static int numeroDePagina(HttpServletRequest request) {
         try {

@@ -41,12 +41,7 @@ public class PagoServlet extends ServletBase {
                     break;
                 case "constancia":
                     int idAtencion = entero(request, "atencion");
-                    byte[] pdf = negocio.constancia(idAtencion, usuario);
-                    response.setContentType("application/pdf");
-                    response.setContentLength(pdf.length);
-                    // "inline": el navegador lo abre en una pestaña y desde ahí se imprime o se guarda
-                    response.setHeader("Content-Disposition", "inline; filename=\"constancia-atencion-" + idAtencion + ".pdf\"");
-                    response.getOutputStream().write(pdf);
+                    enviarPdf(response, "constancia-atencion-" + idAtencion, negocio.constancia(idAtencion, usuario));
                     break;
                 default:
                     pendientes(request, response, usuario);

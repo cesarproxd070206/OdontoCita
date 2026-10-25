@@ -1,0 +1,105 @@
+<!-- RF14: agenda de un día, agrupada por odontólogo. A4 vertical. Sin datos clínicos. -->
+<jasperReport name="agenda" pageWidth="595" pageHeight="842" columnWidth="523" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" whenNoDataType="AllSectionsNoDetail" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e01">
+	<style name="Base" default="true" fontName="DejaVu Sans" fontSize="9.0"/>
+	<style name="Etiqueta" fontName="DejaVu Sans" fontSize="8.0" forecolor="#5F6B76"/>
+	<style name="Encabezado" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" bold="true" forecolor="#115E59" backcolor="#CCFBF1"/>
+	<parameter name="FECHA" class="java.lang.String"/>
+	<parameter name="FILTRO" class="java.lang.String"/>
+	<parameter name="CITAS" class="java.lang.Integer"/>
+	<parameter name="PROGRAMADAS" class="java.lang.Integer"/>
+	<parameter name="EMITIDO" class="java.lang.String"/>
+	<field name="odontologo" class="java.lang.String"/>
+	<field name="hora" class="java.lang.String"/>
+	<field name="paciente" class="java.lang.String"/>
+	<field name="dni" class="java.lang.String"/>
+	<field name="motivo" class="java.lang.String"/>
+	<field name="estado" class="java.lang.String"/>
+	<group name="Odontologo" keepTogether="true">
+		<expression><![CDATA[$F{odontologo}]]></expression>
+		<groupHeader>
+			<band height="44">
+				<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e02" x="0" y="8" width="523" height="18" fontSize="11.0" bold="true" vTextAlign="Middle">
+					<expression><![CDATA[$F{odontologo}]]></expression>
+				</element>
+				<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e03" x="0" y="28" width="80" height="16" vTextAlign="Middle" style="Encabezado">
+					<text><![CDATA[Hora]]></text>
+					<box leftPadding="4"/>
+				</element>
+				<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e04" x="80" y="28" width="160" height="16" vTextAlign="Middle" style="Encabezado">
+					<text><![CDATA[Paciente]]></text>
+					<box leftPadding="4"/>
+				</element>
+				<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e05" x="240" y="28" width="64" height="16" vTextAlign="Middle" style="Encabezado">
+					<text><![CDATA[DNI]]></text>
+					<box leftPadding="4"/>
+				</element>
+				<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e06" x="304" y="28" width="149" height="16" vTextAlign="Middle" style="Encabezado">
+					<text><![CDATA[Motivo]]></text>
+					<box leftPadding="4"/>
+				</element>
+				<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e07" x="453" y="28" width="70" height="16" vTextAlign="Middle" style="Encabezado">
+					<text><![CDATA[Estado]]></text>
+					<box leftPadding="4"/>
+				</element>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="18">
+				<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e08" x="0" y="2" width="523" height="14" hTextAlign="Right" style="Etiqueta">
+					<expression><![CDATA[$V{Odontologo_COUNT} + ($V{Odontologo_COUNT} == 1 ? " cita" : " citas")]]></expression>
+				</element>
+			</band>
+		</groupFooter>
+	</group>
+	<title height="74">
+		<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e09" x="0" y="0" width="300" height="24" forecolor="#0F766E" fontSize="18.0" bold="true">
+			<text><![CDATA[OdontoCita]]></text>
+		</element>
+		<element kind="staticText" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e10" x="0" y="24" width="300" height="16" fontSize="11.0">
+			<text><![CDATA[Agenda del día]]></text>
+		</element>
+		<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e11" x="300" y="4" width="223" height="20" fontSize="12.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{FECHA}]]></expression>
+		</element>
+		<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e12" x="300" y="24" width="223" height="16" hTextAlign="Right">
+			<expression><![CDATA[$P{FILTRO}]]></expression>
+		</element>
+		<element kind="line" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e13" x="0" y="46" width="523" height="1" forecolor="#0F766E"/>
+		<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e14" x="0" y="52" width="523" height="16" bold="true">
+			<expression><![CDATA[$P{CITAS} == 0 ? "No hay citas para este día."
+				: $P{CITAS} + ($P{CITAS} == 1 ? " cita" : " citas") + " · " + $P{PROGRAMADAS} + " por atender"]]></expression>
+		</element>
+	</title>
+	<detail>
+		<band height="18">
+			<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e15" stretchType="ContainerHeight" x="0" y="0" width="80" height="18" vTextAlign="Middle">
+				<expression><![CDATA[$F{hora}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e16" x="80" y="0" width="160" height="18" vTextAlign="Middle" textAdjust="StretchHeight">
+				<expression><![CDATA[$F{paciente}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e17" stretchType="ContainerHeight" x="240" y="0" width="64" height="18" vTextAlign="Middle">
+				<expression><![CDATA[$F{dni}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e18" x="304" y="0" width="149" height="18" vTextAlign="Middle" textAdjust="StretchHeight">
+				<expression><![CDATA[$F{motivo}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e19" stretchType="ContainerHeight" x="453" y="0" width="70" height="18" vTextAlign="Middle">
+				<expression><![CDATA[$F{estado}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="20">
+		<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e20" x="0" y="4" width="360" height="14" style="Etiqueta">
+			<expression><![CDATA["Documento interno · emitido el " + $P{EMITIDO}]]></expression>
+		</element>
+		<element kind="textField" uuid="7b2f3c10-3e5a-4c1d-9f20-1a2b3c4d5e21" x="360" y="4" width="163" height="14" hTextAlign="Right" style="Etiqueta">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+</jasperReport>

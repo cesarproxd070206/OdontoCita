@@ -1,8 +1,6 @@
 <%--
     Menú principal (RF02): cada rol ve solo sus opciones.
-    Ocultar una opción es solo comodidad; el permiso real lo revisa FiltroAcceso en el servidor.
-    Las opciones en gris son de partes del plan que todavía no se construyen.
---%>
+    Ocultar una opción es solo comodidad; el permiso real lo revisa FiltroAcceso en el servidor.--%>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="rutaActual" value="${requestScope['jakarta.servlet.forward.servlet_path']}"/>
 <nav class="navbar navbar-expand-lg navbar-dark bg-odonto shadow-sm">
@@ -39,7 +37,8 @@
                     <c:if test="${u.admin or u.recepcion}">
                         <li class="nav-item"><a class="nav-link ${rutaActual == '/pagos' ? 'active' : ''}" href="${ctx}/pagos"
                             ${rutaActual == '/pagos' ? 'aria-current="page"' : ''}><i class="bi bi-cash-coin" aria-hidden="true"></i> Cobros</a></li>
-                        <li class="nav-item"><a class="nav-link disabled" href="${ctx}/reportes"><i class="bi bi-file-earmark-pdf"></i> Reportes</a></li>
+                        <li class="nav-item"><a class="nav-link ${rutaActual == '/reportes' ? 'active' : ''}" href="${ctx}/reportes"
+                            ${rutaActual == '/reportes' ? 'aria-current="page"' : ''}><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Reportes</a></li>
                     </c:if>
                     <c:if test="${u.admin}">
                         <li class="nav-item dropdown">
