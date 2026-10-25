@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Pool de conexiones a SQL Server que administra Tomcat.
+    Usa el login de Windows (integratedSecurity), así que aquí no hay contraseñas.
+    El driver y su DLL están en C:\apache-tomcat-11.0.26\lib y \bin.
+-->
+<Context path="/OdontoCitaWeb">
+    <Resource name="jdbc/odontocita"
+              auth="Container"
+              type="javax.sql.DataSource"
+              driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
+              url="jdbc:sqlserver://localhost:1433;databaseName=odontocita;integratedSecurity=true;encrypt=false"
+              maxTotal="10"
+              maxIdle="5"
+              maxWaitMillis="10000"
+              validationQuery="SELECT 1"
+              testOnBorrow="true"/>
+</Context>

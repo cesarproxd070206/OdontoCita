@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.2"
+             xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd">
+
+    <!-- RESOURCE_LOCAL: Tomcat no administra transacciones; las abre y cierra la capa de negocio -->
+    <persistence-unit name="odontocita" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Pool definido en META-INF/context.xml -->
+        <non-jta-data-source>java:comp/env/jdbc/odontocita</non-jta-data-source>
+
+        <class>pe.odontocita.modelo.Rol</class>
+        <class>pe.odontocita.modelo.Usuario</class>
+        <class>pe.odontocita.modelo.Especialidad</class>
+        <class>pe.odontocita.modelo.Odontologo</class>
+        <class>pe.odontocita.modelo.HorarioOdontologo</class>
+        <class>pe.odontocita.modelo.Paciente</class>
+        <class>pe.odontocita.modelo.Cita</class>
+        <class>pe.odontocita.modelo.Tratamiento</class>
+        <class>pe.odontocita.modelo.Atencion</class>
+        <class>pe.odontocita.modelo.DetalleAtencion</class>
+        <class>pe.odontocita.modelo.Pago</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <!-- Al arrancar, revisa que cada entidad coincida con su tabla; si no, la aplicación no arranca -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+            <!-- Los textos son NVARCHAR (tildes y ñ) -->
+            <property name="hibernate.use_nationalized_character_data" value="true"/>
+            <!-- Cambiar a true para ver en la consola el SQL que genera Hibernate -->
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>
