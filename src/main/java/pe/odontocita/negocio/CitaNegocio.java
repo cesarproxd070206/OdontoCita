@@ -191,18 +191,13 @@ public class CitaNegocio {
         return usuario.isRecepcion();
     }
 
-    /**
-     * Bloquea primero al odontólogo de la cita y después la cita, siempre en ese orden.
-     * La cita se lee recién después del bloqueo: si otra recepcionista la acaba de cambiar, se ve su cambio.
-     */
+    /** Odontólogo y cita bloqueados, en ese orden (CitaDAO.bloquearConSuOdontologo). */
     private static Cita bloquearCita(EntityManager em, int id) {
-        CitaDAO dao = new CitaDAO(em);
-        Integer idOdontologo = dao.odontologoDe(id);
-        if (idOdontologo == null) {
+        Cita cita = new CitaDAO(em).bloquearConSuOdontologo(id);
+        if (cita == null) {
             throw new NegocioException("La cita no existe.");
         }
-        new OdontologoDAO(em).bloquear(idOdontologo);
-        return dao.bloquear(id);
+        return cita;
     }
 
     /** RN02 (dentro del horario de ese día) y RN01 (sin cruces con otra cita). */

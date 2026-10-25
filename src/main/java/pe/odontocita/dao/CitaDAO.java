@@ -58,6 +58,20 @@ public class CitaDAO {
         return em.find(Cita.class, id, LockModeType.PESSIMISTIC_WRITE);
     }
 
+    /**
+     * Bloquea primero al odontólogo de la cita y después la cita, siempre en ese orden (o null si no existe).
+     * Todo lo que cambia una cita (reprogramar, cancelar, inasistencia, registrar su atención) pasa por aquí.
+     * La cita se lee recién después del bloqueo: si otra persona la acaba de cambiar, se ve su cambio.
+     */
+    public Cita bloquearConSuOdontologo(int id) {
+        Integer idOdontologo = odontologoDe(id);
+        if (idOdontologo == null) {
+            return null;
+        }
+        new OdontologoDAO(em).bloquear(idOdontologo);
+        return bloquear(id);
+    }
+
     /** Citas que ocupan la agenda del odontólogo ese día (programadas y atendidas), para buscar cruces (RN01). */
     public List<Cita> ocupadas(int idOdontologo, LocalDate fecha) {
         return em.createQuery("""

@@ -12,11 +12,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import pe.odontocita.util.Reloj;
@@ -25,6 +27,8 @@ import pe.odontocita.util.Reloj;
 @Entity
 @Table(name = "atencion")
 public class Atencion {
+
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,7 +60,9 @@ public class Atencion {
     @Column(nullable = false)
     private int version;
 
+    /** Ordenados como se registraron. */
     @OneToMany(mappedBy = "atencion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
     private List<DetalleAtencion> detalles = new ArrayList<>();
 
     @PrePersist
@@ -70,6 +76,22 @@ public class Atencion {
     public void agregarDetalle(DetalleAtencion detalle) {
         detalle.setAtencion(this);
         detalles.add(detalle);
+    }
+
+    /** "25/10/2026 09:40", para mostrarla en las páginas. */
+    public String getFechaHoraTexto() {
+        return fechaHora == null ? "" : fechaHora.format(FECHA_HORA);
+    }
+
+    /** Quita un detalle; con orphanRemoval, JPA lo borra de la base al confirmar. */
+    public void quitarDetalle(DetalleAtencion detalle) {
+        detalles.remove(detalle);
+        detalle.setAtencion(null);
+    }
+
+    /** RN09: solo una atención pendiente de cobro se corrige. */
+    public boolean isPendiente() {
+        return estadoPago == EstadoPago.PENDIENTE;
     }
 
     public void recalcularTotal() {

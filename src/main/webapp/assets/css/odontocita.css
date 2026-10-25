@@ -69,3 +69,9 @@ body {
 /* Ancho máximo de los formularios cortos (en pantallas grandes no se estiran de borde a borde) */
 .form-angosto { max-width: 40rem; }
 .form-mediano { max-width: 56rem; }
+
+/* Formulario de atención: la columna de cantidad no necesita más */
+.col-cantidad { width: 7rem; }
+
+/* Observaciones clínicas: respeta los saltos de línea que escribió el odontólogo */
+.texto-con-saltos { white-space: pre-line; }

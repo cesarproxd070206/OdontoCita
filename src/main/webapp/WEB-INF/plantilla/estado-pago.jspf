@@ -1,0 +1,5 @@
+<%-- Insignia del estado de cobro de la atención "a", con ícono y texto (no solo color) --%>
+<c:choose>
+    <c:when test="${a.pendiente}"><span class="badge text-bg-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> ${a.estadoPago.texto}</span></c:when>
+    <c:otherwise><span class="badge text-bg-success"><i class="bi bi-check-circle" aria-hidden="true"></i> ${a.estadoPago.texto}</span></c:otherwise>
+</c:choose>

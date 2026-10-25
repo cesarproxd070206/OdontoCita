@@ -81,7 +81,7 @@
                         <c:if test="${empty idOdontologo}"><th scope="col">Odontólogo</th></c:if>
                         <th scope="col">Motivo</th>
                         <th scope="col">Estado</th>
-                        <c:if test="${puedeEditar}"><th scope="col"><span class="visually-hidden">Acciones</span></th></c:if>
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -104,9 +104,18 @@
                                     <div class="small text-secondary"><c:out value="${c.motivoCancelacion}"/></div>
                                 </c:if>
                             </td>
-                            <c:if test="${puedeEditar}">
                                 <td class="text-end">
                                     <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                        <%-- Odontólogo: atiende su cita desde que empieza (RN04) --%>
+                                        <c:if test="${u.odontologo and c.puedeAtender(ahora)}">
+                                            <a class="btn btn-sm btn-odonto" href="${ctx}/atenciones?accion=registrar&amp;cita=${c.id}">
+                                                <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Atender</a>
+                                        </c:if>
+                                        <c:if test="${c.estado == 'ATENDIDA'}">
+                                            <a class="btn btn-sm btn-outline-success" href="${ctx}/atenciones?accion=ver&amp;cita=${c.id}">
+                                                <i class="bi bi-clipboard2-check" aria-hidden="true"></i> Ver atención</a>
+                                        </c:if>
+                                        <c:if test="${puedeEditar}">
                                         <c:if test="${c.programada}">
                                             <a class="btn btn-sm btn-outline-secondary" href="${ctx}/citas?accion=reprogramar&amp;id=${c.id}">
                                                 <i class="bi bi-calendar-event" aria-hidden="true"></i> Reprogramar</a>
@@ -126,9 +135,9 @@
                                                     <i class="bi bi-person-x" aria-hidden="true"></i> No asistió</button>
                                             </form>
                                         </c:if>
+                                        </c:if>
                                     </div>
                                 </td>
-                            </c:if>
                         </tr>
                     </c:forEach>
                     </tbody>

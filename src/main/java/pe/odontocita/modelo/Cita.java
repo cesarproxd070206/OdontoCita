@@ -91,6 +91,11 @@ public class Cita {
         return isProgramada() && ahora.isBefore(fecha.atTime(horaInicio));
     }
 
+    /** RN04: la atención se registra desde que empieza la cita (no antes). */
+    public boolean puedeAtender(LocalDateTime ahora) {
+        return isProgramada() && !ahora.isBefore(fecha.atTime(horaInicio));
+    }
+
     /** RN04: la inasistencia se marca recién cuando pasó la hora de fin. */
     public boolean puedeMarcarInasistencia(LocalDateTime ahora) {
         return isProgramada() && !ahora.isBefore(fecha.atTime(horaFin));
