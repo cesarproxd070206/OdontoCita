@@ -104,7 +104,10 @@ public class PacienteServlet extends HttpServlet {
     private void listar(HttpServletRequest request, HttpServletResponse response, UsuarioSesion usuario)
             throws ServletException, IOException {
         String buscar = request.getParameter("q") == null ? "" : request.getParameter("q").trim();
-        String estado = request.getParameter("estado") == null ? "activos" : request.getParameter("estado");
+        String estado = request.getParameter("estado");
+        if (!"inactivos".equals(estado) && !"todos".equals(estado)) {
+            estado = "activos";  // valor por defecto, también si en la URL viene uno inventado
+        }
         int pagina;
         try {
             pagina = Integer.parseInt(request.getParameter("pagina"));

@@ -1,6 +1,7 @@
 package pe.odontocita.negocio;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 import pe.odontocita.modelo.Paciente;
 
 /**
@@ -8,6 +9,8 @@ import pe.odontocita.modelo.Paciente;
  * Sirve para validar y, si hay errores, para volver a llenar el formulario sin perder lo escrito.
  */
 public class FormularioPaciente {
+
+    private static final Pattern ESPACIOS = Pattern.compile("\\s+");
 
     private String id = "";
     private String dni = "";
@@ -56,7 +59,7 @@ public class FormularioPaciente {
 
     /** Quita espacios al inicio y al final, y deja uno solo entre palabras. */
     static String limpiar(String texto) {
-        return texto == null ? "" : texto.trim().replaceAll("\\s+", " ");
+        return texto == null ? "" : ESPACIOS.matcher(texto.trim()).replaceAll(" ");
     }
 
     public boolean isNuevo() {

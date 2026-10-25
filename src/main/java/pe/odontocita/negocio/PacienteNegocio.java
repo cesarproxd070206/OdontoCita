@@ -69,9 +69,15 @@ public class PacienteNegocio {
 
     /** Citas del paciente; el odontólogo ve solo las que tuvo con él. */
     public List<Cita> historial(int id, UsuarioSesion usuario) {
-        obtener(id, usuario);  // comprueba que exista y que tenga permiso
         try (EntityManager em = JPA.em()) {
-            return new PacienteDAO(em).historial(id, usuario.isOdontologo() ? usuario.getIdOdontologo() : null);
+            PacienteDAO dao = new PacienteDAO(em);
+            if (usuario.isOdontologo()) {
+                if (!dao.tieneCitaCon(id, usuario.getIdOdontologo())) {
+                    throw new AccesoDenegadoException();
+                }
+                return dao.historial(id, usuario.getIdOdontologo());
+            }
+            return dao.historial(id, null);
         }
     }
 
