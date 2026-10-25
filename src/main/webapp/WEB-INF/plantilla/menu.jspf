@@ -22,7 +22,10 @@
                         <a class="nav-link ${rutaActual == '/inicio' ? 'active' : ''}" href="${ctx}/inicio">
                             <i class="bi bi-house"></i> Inicio</a>
                     </li>
-                    <li class="nav-item"><a class="nav-link disabled" href="${ctx}/pacientes"><i class="bi bi-people"></i> Pacientes</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link ${rutaActual == '/pacientes' ? 'active' : ''}" href="${ctx}/pacientes"
+                           ${rutaActual == '/pacientes' ? 'aria-current="page"' : ''}><i class="bi bi-people" aria-hidden="true"></i> Pacientes</a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link disabled" href="${ctx}/citas"><i class="bi bi-calendar-week"></i>
                             ${u.odontologo ? 'Mi agenda' : 'Agenda'}</a>

@@ -41,7 +41,7 @@ body {
 
 /* Fondo de la página de inicio de sesión */
 .login-fondo {
-    background: linear-gradient(135deg, var(--odonto-oscuro), var(--odonto) 60%, #14b8a6);
+    background-color: var(--odonto);
 }
 
 /* Estados de la cita */

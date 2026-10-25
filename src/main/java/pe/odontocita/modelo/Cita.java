@@ -13,12 +13,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Entity
 @Table(name = "cita")
 public class Cita {
+
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,6 +63,11 @@ public class Cita {
 
     @Column(name = "creado_en", nullable = false)
     private LocalDateTime creadoEn;
+
+    /** Fecha como 24/10/2026, para mostrarla en las páginas. */
+    public String getFechaTexto() {
+        return fecha == null ? "" : fecha.format(FECHA);
+    }
 
     @PrePersist
     void alCrear() {

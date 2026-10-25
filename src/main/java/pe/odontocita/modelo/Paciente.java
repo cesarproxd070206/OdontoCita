@@ -7,10 +7,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.Period;
 
 @Entity
 @Table(name = "paciente")
 public class Paciente {
+
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,6 +50,16 @@ public class Paciente {
 
     public String getNombreCompleto() {
         return nombres + " " + apellidos;
+    }
+
+    /** Fecha de nacimiento como 05/03/1990, para mostrarla en las páginas. */
+    public String getFechaNacimientoTexto() {
+        return fechaNacimiento == null ? "" : fechaNacimiento.format(FECHA);
+    }
+
+    /** Edad en años cumplidos, o null si no se registró la fecha de nacimiento. */
+    public Integer getEdad() {
+        return fechaNacimiento == null ? null : Period.between(fechaNacimiento, LocalDate.now()).getYears();
     }
 
     public Integer getId() {

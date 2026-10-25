@@ -2,6 +2,8 @@
 <!--
     Pool de conexiones a SQL Server que administra Tomcat.
     Usa el login de Windows (integratedSecurity), así que aquí no hay contraseñas.
+    sendTimeAsDatetime=false: sin esto, el driver manda las horas de Java (LocalTime) como datetime
+    y SQL Server no deja compararlas con columnas TIME (hora_inicio, hora_fin).
     El driver y su DLL están en C:\apache-tomcat-11.0.26\lib y \bin.
 -->
 <Context path="/OdontoCitaWeb">
@@ -12,7 +14,7 @@
               auth="Container"
               type="javax.sql.DataSource"
               driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
-              url="jdbc:sqlserver://localhost:1433;databaseName=odontocita;integratedSecurity=true;encrypt=false"
+              url="jdbc:sqlserver://localhost:1433;databaseName=odontocita;integratedSecurity=true;encrypt=false;sendTimeAsDatetime=false"
               maxTotal="10"
               maxIdle="5"
               maxWaitMillis="10000"
