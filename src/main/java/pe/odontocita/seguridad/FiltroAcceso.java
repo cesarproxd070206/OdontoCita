@@ -31,6 +31,14 @@ public class FiltroAcceso implements Filter {
         // getServletPath ya viene normalizado por Tomcat: "/admin/../pagos" llega como "/pagos"
         String ruta = request.getServletPath() + Objects.toString(request.getPathInfo(), "");
 
+        // Cabeceras de seguridad en todas las respuestas (también el login):
+        // ninguna otra página puede mostrar OdontoCita dentro de un marco (clickjacking),
+        // el navegador no adivina tipos de archivo y no se envía la URL completa a otros sitios
+        response.setHeader("X-Frame-Options", "DENY");
+        response.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Referrer-Policy", "same-origin");
+
         if (Permisos.esPublica(ruta)) {
             cadena.doFilter(req, res);
             return;
