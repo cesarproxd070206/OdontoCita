@@ -38,3 +38,14 @@ body {
     color: var(--odonto);
     font-size: 1.5rem;
 }
+
+/* Fondo de la página de inicio de sesión */
+.login-fondo {
+    background: linear-gradient(135deg, var(--odonto-oscuro), var(--odonto) 60%, #14b8a6);
+}
+
+/* Estados de la cita */
+.estado-PROGRAMADA { background-color: #0d6efd; }
+.estado-ATENDIDA   { background-color: #198754; }
+.estado-CANCELADA  { background-color: #6c757d; }
+.estado-NO_ASISTIO { background-color: #dc3545; }
