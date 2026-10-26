@@ -94,10 +94,13 @@ public class Atencion {
         return estadoPago == EstadoPago.PENDIENTE;
     }
 
+    /** RN07: el total es la suma de cantidad × precio de cada detalle. Lo calcula el servidor, no el navegador. */
     public void recalcularTotal() {
-        total = detalles.stream()
-                .map(DetalleAtencion::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal suma = BigDecimal.ZERO;
+        for (DetalleAtencion d : detalles) {
+            suma = suma.add(d.getSubtotal());
+        }
+        total = suma;
     }
 
     public Integer getId() {

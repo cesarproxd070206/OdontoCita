@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import pe.odontocita.dao.ReporteDAO.CobroPorMetodo;
-import pe.odontocita.dao.ReporteDAO.IngresoTratamiento;
+import pe.odontocita.dao.CobroPorMetodo;
+import pe.odontocita.dao.IngresoTratamiento;
 import pe.odontocita.modelo.MetodoPago;
 import pe.odontocita.util.Reloj;
 

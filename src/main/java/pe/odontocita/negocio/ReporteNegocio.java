@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import pe.odontocita.dao.CitaDAO;
+import pe.odontocita.dao.CobroPorMetodo;
+import pe.odontocita.dao.IngresoTratamiento;
 import pe.odontocita.dao.OdontologoDAO;
 import pe.odontocita.dao.ReporteDAO;
 import pe.odontocita.modelo.Cita;
@@ -58,7 +60,7 @@ public class ReporteNegocio {
         return IngresosPdf.generar(mes, datos.tratamientos(), datos.metodos());
     }
 
-    private record Ingresos(List<ReporteDAO.IngresoTratamiento> tratamientos, List<ReporteDAO.CobroPorMetodo> metodos) {
+    private record Ingresos(List<IngresoTratamiento> tratamientos, List<CobroPorMetodo> metodos) {
     }
 
     public boolean puedeVerIngresos(UsuarioSesion usuario) {
