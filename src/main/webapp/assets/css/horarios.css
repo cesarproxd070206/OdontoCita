@@ -1,0 +1,78 @@
+.hr-heading, .hr-actions, .hr-professional, .hr-selector {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oc-space-3);
+}
+.hr-heading {
+    justify-content: space-between;
+}
+.hr-selector {
+    align-items: end;
+    margin-block-end: var(--oc-space-4);
+}
+.hr-selector > div {
+    flex: 1 1 15rem;
+    min-width: 0;
+}
+.hr-professional {
+    color: var(--oc-petrol);
+}
+.hr-week, .hr-facts, .hr-fields, .hr-form {
+    display: grid;
+    gap: var(--oc-space-3);
+}
+.hr-week {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.hr-facts, .hr-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.hr-day, .hr-facts > div, .hr-empty {
+    min-width: 0;
+    padding: var(--oc-space-3);
+    background: var(--oc-canvas);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius-control);
+}
+.hr-day h3 {
+    margin-bottom: var(--oc-space-3);
+}
+.hr-block {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--oc-space-1);
+    padding: var(--oc-space-2);
+    background: var(--oc-surface);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius-control);
+}
+.hr-block + .hr-block {
+    margin-block-start: var(--oc-space-2);
+}
+.hr-status[data-active="false"] {
+    background: var(--oc-subtle);
+    color: var(--oc-muted);
+}
+.hr-facts dd {
+    margin: var(--oc-space-1) 0 0;
+}
+.hr-form fieldset, .hr-fields > div {
+    min-width: 0;
+}
+.hr-fields {
+    margin-block: var(--oc-space-3);
+}
+.hr-form-actions {
+    justify-content: flex-end;
+}
+.hr-confirm > summary {
+    cursor: pointer;
+}
+@media (max-width: 38rem) {
+    .hr-week {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+

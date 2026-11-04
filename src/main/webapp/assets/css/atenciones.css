@@ -1,0 +1,126 @@
+[data-atencion-form] [hidden] {
+    display: none;
+}
+.atencion-heading, .atencion-pagination, .atencion-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oc-space-3);
+}
+.atencion-heading {
+    justify-content: space-between;
+}
+.atencion-heading > div {
+    min-width: 0;
+}
+.atencion-pagination {
+    margin-block-start: var(--oc-space-4);
+}
+.atencion-list .atencion-person {
+    min-width: 8rem;
+}
+.atencion-nowrap {
+    white-space: nowrap;
+}
+.atencion-time, .atencion-unit {
+    display: block;
+    color: var(--oc-muted);
+    font-size: .875rem;
+}
+.atencion-payment[data-payment="PENDIENTE"] {
+    color: var(--oc-warning);
+    background: var(--oc-warning-soft);
+}
+.atencion-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--oc-space-2);
+    padding: var(--oc-space-6) var(--oc-space-3);
+    border: 1px dashed var(--oc-border);
+    border-radius: var(--oc-radius-card);
+    background: var(--oc-canvas);
+    text-align: center;
+}
+.atencion-empty .oc-icon {
+    width: 2rem;
+    height: 2rem;
+    color: var(--oc-accent-hover);
+}
+.atencion-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--oc-space-3);
+}
+.atencion-tiles > div, .atencion-line {
+    min-width: 0;
+    padding: var(--oc-space-3);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-surface);
+    overflow-wrap: anywhere;
+}
+.atencion-tiles dd {
+    margin: var(--oc-space-1) 0 0;
+}
+.atencion-amount, .atencion-total output {
+    color: var(--oc-accent-hover);
+    font-weight: 750;
+}
+.atencion-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.atencion-detail-table th:first-child {
+    min-width: 8rem;
+}
+.atencion-form, .atencion-lines {
+    display: grid;
+    gap: var(--oc-space-3);
+}
+.atencion-form fieldset {
+    min-width: 0;
+}
+.atencion-picker, .atencion-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, 7rem) auto;
+    align-items: end;
+    gap: var(--oc-space-3);
+}
+.atencion-line {
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, 7rem) auto auto;
+}
+.atencion-line output {
+    display: block;
+    font-weight: 650;
+}
+.atencion-picker, .atencion-lines, #atencion-cita-preview {
+    margin-block: var(--oc-space-3);
+}
+.atencion-total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--oc-space-2);
+    padding: var(--oc-space-3);
+    background: var(--oc-accent-soft);
+    border-radius: var(--oc-radius-control);
+    font-weight: 650;
+}
+.atencion-form-actions {
+    justify-content: flex-end;
+}
+.atencion-form-actions p {
+    flex: 1 1 15rem;
+}
+@media (max-width: 38rem) {
+    .atencion-picker, .atencion-line {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .atencion-picker > :first-child, .atencion-line > :nth-child(2) {
+        grid-column: 1 / -1;
+    }
+    .atencion-line > button {
+        justify-self: start;
+    }
+}
+

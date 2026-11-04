@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2">
+    <persistence-unit name="odontocita" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>com.odontocita.model.Rol</class>
+        <class>com.odontocita.model.Usuario</class>
+        <class>com.odontocita.model.Especialidad</class>
+        <class>com.odontocita.model.Odontologo</class>
+        <class>com.odontocita.model.HorarioOdontologo</class>
+        <class>com.odontocita.model.Paciente</class>
+        <class>com.odontocita.model.Cita</class>
+        <class>com.odontocita.model.Tratamiento</class>
+        <class>com.odontocita.model.Atencion</class>
+        <class>com.odontocita.model.DetalleAtencion</class>
+        <class>com.odontocita.model.Pago</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mariadb://127.0.0.1:3306/odontocita_db"/>
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+        </properties>
+    </persistence-unit>
+</persistence>

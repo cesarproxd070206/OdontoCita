@@ -1,0 +1,187 @@
+.cita-heading, .cita-actions, .cita-link, .cita-person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oc-space-3);
+}
+.cita-heading {
+    justify-content: space-between;
+}
+.cita-section-heading {
+    padding-bottom: var(--oc-space-4);
+    border-bottom: 1px solid var(--oc-border);
+}
+.cita-link {
+    display: inline-flex;
+    justify-self: start;
+    flex-wrap: nowrap;
+    gap: var(--oc-space-2);
+    font-weight: 650;
+}
+.cita-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--oc-space-4);
+}
+.cita-grid > * {
+    min-width: 0;
+}
+.cita-filters {
+    margin-block: var(--oc-space-5);
+}
+.cita-filter-actions {
+    justify-content: flex-end;
+    margin-top: var(--oc-space-3);
+}
+.cita-profile-time {
+    color: var(--oc-muted);
+    font-variant-numeric: tabular-nums;
+}
+.cita-table {
+    margin: 0;
+}
+.cita-table tbody tr:focus-within {
+    --bs-table-bg: var(--oc-subtle);
+}
+.cita-person {
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+.cita-table .oc-avatar {
+    border: 1px solid var(--oc-border);
+}
+@media (max-width: 56rem) {
+    .cita-table td:has(.cita-person) {
+        min-inline-size: 11rem;
+    }
+}
+.cita-person > :last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.cita-row-link, .cita-date, .cita-time, .cita-table .status-badge {
+    white-space: nowrap;
+}
+.cita-date, .cita-time {
+    display: block;
+    font-variant-numeric: tabular-nums;
+}
+.cita-time, .cita-pagination {
+    color: var(--oc-muted);
+    font-size: .875rem;
+}
+.cita-time {
+    font-weight: 500;
+}
+.cita-pagination {
+    margin-top: var(--oc-space-4);
+}
+.cita-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--oc-space-2);
+    padding: var(--oc-space-6) var(--oc-space-4);
+    border: 1px dashed var(--oc-border);
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-subtle);
+    text-align: center;
+}
+.cita-empty h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+.cita-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-accent-soft);
+    color: var(--oc-accent-hover);
+}
+.cita-slots {
+    list-style: none;
+    margin: var(--oc-space-4) 0 0;
+    padding: 0;
+}
+.cita-slots li {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-space-3);
+    padding: var(--oc-space-3);
+    border: 1px solid var(--oc-border);
+    border-inline-start: .2rem solid var(--oc-accent);
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-accent-soft);
+}
+.cita-slots li strong {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    color: var(--oc-petrol);
+    font-size: 1.1rem;
+}
+.cita-section-heading + .cita-empty {
+    margin-top: var(--oc-space-4);
+}
+.cita-profile {
+    border-inline-start: .25rem solid var(--oc-accent);
+}
+.cita-details {
+    margin: var(--oc-space-4) 0 0;
+}
+.cita-details > div {
+    padding: var(--oc-space-4);
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-subtle);
+}
+.cita-details dt {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-space-2);
+    color: var(--oc-muted);
+    font-size: .875rem;
+}
+.cita-details dd {
+    margin: var(--oc-space-2) 0 0;
+    overflow-wrap: anywhere;
+}
+.cita-reason {
+    grid-column: 1 / -1;
+}
+.cita-detail-actions, .cita-form-actions {
+    margin-top: var(--oc-space-5);
+    padding-top: var(--oc-space-4);
+    border-top: 1px solid var(--oc-border);
+}
+.cita-cancel {
+    margin-top: var(--oc-space-3);
+    padding: var(--oc-space-3);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius-control);
+}
+.cita-cancel summary {
+    color: var(--oc-danger);
+    font-weight: 650;
+    cursor: pointer;
+}
+.cita-form {
+    width: min(100%, 60rem);
+}
+.cita-fieldset {
+    margin-block-start: var(--oc-space-5);
+}
+.cita-required {
+    color: var(--oc-danger);
+}
+.cita-form-actions {
+    justify-content: flex-end;
+}
+@media (max-width: 44rem) {
+    .cita-table {
+        min-width: 40rem;
+    }
+    .cita-form-actions > * {
+        flex: 1 1 auto;
+    }
+}

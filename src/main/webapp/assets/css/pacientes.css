@@ -1,0 +1,200 @@
+.patient-heading, .patient-search, .patient-pagination, .patient-actions,
+.patient-form-actions, .patient-person, .patient-action, .patient-id {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-space-3);
+}
+.patient-heading, .patient-search, .patient-pagination, .patient-actions, .patient-form-actions {
+    flex-wrap: wrap;
+}
+.patient-heading, .patient-pagination {
+    justify-content: space-between;
+}
+.patient-panel > .patient-heading {
+    padding-block-end: var(--oc-space-5);
+    border-block-end: 1px solid var(--oc-border);
+}
+.patient-action {
+    display: inline-flex;
+    gap: var(--oc-space-2);
+}
+.patient-search {
+    justify-content: flex-start;
+    align-items: end;
+    margin-block: var(--oc-space-5);
+}
+.patient-search-field {
+    flex: 1 1 16rem;
+    max-width: 32rem;
+    min-width: 0;
+}
+.patient-search-input {
+    position: relative;
+}
+.patient-search-input .oc-icon {
+    position: absolute;
+    inset-inline-start: var(--oc-space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--oc-muted);
+    pointer-events: none;
+}
+.patient-search-input input {
+    padding-inline-start: 2.5rem;
+}
+.patient-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-accent-soft);
+    color: var(--oc-accent-hover);
+    font-size: .8125rem;
+    font-weight: 750;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+.patient-person {
+    min-width: 0;
+}
+.patient-person > :last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.patient-table {
+    margin: 0;
+}
+.patient-table tbody th {
+    font-weight: 650;
+    min-inline-size: 11rem;
+}
+.patient-table .patient-avatar {
+    border: 1px solid var(--oc-border);
+}
+.patient-table tbody tr:focus-within {
+    --bs-table-bg: var(--oc-subtle);
+}
+.patient-row-link {
+    padding-block: var(--oc-space-1);
+    white-space: nowrap;
+    font-weight: 650;
+}
+.patient-row-link .oc-icon {
+    width: 1rem;
+}
+.patient-number, .patient-page {
+    font-variant-numeric: tabular-nums;
+}
+.patient-number {
+    white-space: nowrap;
+}
+.patient-pagination {
+    margin-top: var(--oc-space-4);
+}
+.patient-page {
+    color: var(--oc-muted);
+    font-size: .875rem;
+    font-weight: 650;
+}
+.patient-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--oc-space-2);
+    padding: var(--oc-space-6) var(--oc-space-4);
+    border: 1px dashed var(--oc-border);
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-subtle);
+    text-align: center;
+}
+.patient-empty h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+.patient-profile {
+    border-inline-start: .25rem solid var(--oc-accent);
+}
+.patient-profile .patient-avatar {
+    width: clamp(3rem, 8vw, 4.5rem);
+    height: clamp(3rem, 8vw, 4.5rem);
+    font-size: clamp(1rem, 3vw, 1.5rem);
+}
+.patient-id {
+    gap: var(--oc-space-2);
+    color: var(--oc-muted);
+    font-size: .875rem;
+}
+.patient-details, .patient-field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--oc-space-4);
+}
+.patient-details {
+    margin: var(--oc-space-4) 0 0;
+}
+.patient-details > div {
+    padding: var(--oc-space-4);
+    background: var(--oc-subtle);
+    border-radius: var(--oc-radius-control);
+}
+.patient-details dt {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-space-2);
+    color: var(--oc-muted);
+    font-size: .875rem;
+    font-weight: 650;
+}
+.patient-details dd {
+    margin: var(--oc-space-2) 0 0;
+    overflow-wrap: anywhere;
+    font-weight: 650;
+}
+.patient-status[data-inactive="true"] {
+    background: var(--oc-surface);
+    color: var(--oc-muted);
+}
+.patient-form {
+    width: min(100%, 58rem);
+}
+.patient-fieldset {
+    margin-block-start: var(--oc-space-5);
+}
+.patient-required, .patient-field-error {
+    color: var(--oc-danger);
+}
+.patient-optional, .patient-help, .patient-field-error {
+    font-size: .8125rem;
+}
+.patient-optional {
+    margin-inline-start: var(--oc-space-1);
+    font-weight: 400;
+}
+.patient-optional, .patient-help {
+    color: var(--oc-muted);
+}
+.patient-help, .patient-field-error {
+    margin: var(--oc-space-1) 0 0;
+    overflow-wrap: anywhere;
+}
+.patient-field-error:empty {
+    display: none;
+}
+.patient-form-actions {
+    justify-content: flex-end;
+    margin-top: var(--oc-space-5);
+    padding-top: var(--oc-space-4);
+    border-top: 1px solid var(--oc-border);
+}
+@media (max-width: 36rem) {
+    .patient-table {
+        min-width: 30rem;
+    }
+    .patient-search-field {
+        flex-basis: 100%;
+    }
+    .patient-form-actions > * {
+        flex: 1 1 auto;
+    }
+}

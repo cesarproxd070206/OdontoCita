@@ -1,0 +1,16 @@
+<c:if test="${not empty error}">
+    <div class="alert alert-danger mb-0" role="alert">
+        <p class="mb-0"><c:out value="${error}"/></p>
+        <c:if test="${not empty bloqueExistente}">
+            <c:url var="conflictBlock" value="/horarios"><c:param name="vista" value="detalle"/><c:param name="id" value="${bloqueExistente}"/></c:url>
+            <a class="oc-action-link" href="<c:out value='${conflictBlock}'/>">Consultar bloque #<c:out value="${bloqueExistente}"/></a>
+        </c:if>
+        <c:if test="${not empty citasAfectadas}">
+            <ul class="mb-0">
+                <c:forEach var="cita" items="${citasAfectadas}">
+                    <li>Cita #<c:out value="${cita.id()}"/> · <layout:localDate value="${cita.fecha()}"/> · <c:out value="${cita.inicio()}"/>–<c:out value="${cita.fin()}"/></li>
+                </c:forEach>
+            </ul>
+        </c:if>
+    </div>
+</c:if>

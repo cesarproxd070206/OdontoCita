@@ -1,0 +1,99 @@
+.od-heading, .od-actions, .od-person {
+    display: flex;
+    align-items: center;
+    gap: var(--oc-space-3);
+}
+.od-heading, .od-actions {
+    flex-wrap: wrap;
+}
+.od-heading {
+    justify-content: space-between;
+}
+.od-heading > div, .od-person > div {
+    min-width: 0;
+}
+.od-person {
+    overflow-wrap: anywhere;
+}
+.od-person .oc-avatar {
+    flex: none;
+}
+.od-table th:first-child {
+    min-width: 10rem;
+}
+.od-table .od-actions {
+    gap: var(--oc-space-1);
+}
+.od-table .oc-action-link {
+    white-space: nowrap;
+}
+.od-status[data-active="false"] {
+    background: var(--oc-subtle);
+    color: var(--oc-muted);
+}
+.od-filters, .od-form, .od-form-grid, .od-tiles, .od-schedule {
+    display: grid;
+    gap: var(--oc-space-3);
+}
+.od-filters {
+    grid-template-columns: minmax(10rem, 2fr) minmax(8rem, 1fr) minmax(6rem, 1fr);
+    align-items: end;
+    margin-block-end: var(--oc-space-4);
+}
+.od-filters .od-actions {
+    grid-column: 1 / -1;
+}
+.od-tiles, .od-schedule, .od-form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.od-form fieldset {
+    min-width: 0;
+}
+.od-tiles > div, .od-block, .od-empty {
+    padding: var(--oc-space-4);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-canvas);
+    overflow-wrap: anywhere;
+}
+.od-tiles dd {
+    margin: var(--oc-space-1) 0 0;
+}
+.od-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oc-space-2);
+}
+.od-block .status-badge {
+    margin-inline-start: auto;
+}
+.od-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--oc-space-2);
+    text-align: center;
+}
+.od-empty .oc-icon {
+    width: 2rem;
+    height: 2rem;
+    color: var(--oc-accent-hover);
+}
+.od-form-actions {
+    justify-content: flex-end;
+}
+.od-pagination {
+    margin-block-start: var(--oc-space-4);
+}
+.od-confirm > p {
+    margin-block: var(--oc-space-3);
+}
+@media (max-width: 42rem) {
+    .od-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .od-filters > :first-child {
+        grid-column: 1 / -1;
+    }
+}
+
