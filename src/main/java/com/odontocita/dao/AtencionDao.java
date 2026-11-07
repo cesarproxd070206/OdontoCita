@@ -114,7 +114,7 @@ public class AtencionDao implements AutoCloseable {
                     throw new AtencionException(PROGRAMACION_CAMBIADA);
                 }
                 var detalles = registro.lineas().stream().map(linea -> {
-                    var tratamiento = em.find(Tratamiento.class, linea.tratamientoId());
+                    var tratamiento = em.find(Tratamiento.class, linea.tratamientoId(), LockModeType.PESSIMISTIC_READ);
                     if (tratamiento == null || !Boolean.TRUE.equals(tratamiento.getActivo())) {
                         throw new AtencionException(TRATAMIENTO_NO_DISPONIBLE);
                     }

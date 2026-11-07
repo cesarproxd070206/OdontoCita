@@ -6,6 +6,12 @@ const close = sidebar.querySelector(".workspace-close");
 if (typeof sidebar.showPopover === "function") {
     sidebar.closest(".workspace").classList.add("workspace-menu-ready");
 
+    sidebar.querySelectorAll('.private-nav-link[href^="#"]').forEach(link => {
+        link.addEventListener("click", () => {
+            if (sidebar.matches(":popover-open")) sidebar.hidePopover();
+        });
+    });
+
     sidebar.addEventListener("beforetoggle", ({ newState }) => {
         sidebar.classList.toggle("workspace-sidebar-open", newState === "open");
     });

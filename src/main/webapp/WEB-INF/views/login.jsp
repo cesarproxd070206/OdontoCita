@@ -49,6 +49,7 @@
                     </div>
                     <button class="btn access-button public-action w-100" type="submit">Ingresar <svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#arrow'/>"/></svg></button>
                 </form>
+                <p class="mt-3 mb-0"><a class="oc-action-link" href="<c:url value='/activar-cuenta'/>">Activar cuenta con invitación</a></p>
             </section>
         </div>
     </main>

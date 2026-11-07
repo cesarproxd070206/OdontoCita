@@ -21,6 +21,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -84,17 +86,21 @@ class AuthWebTest {
     }
 
     private LoginServlet prepareValidLogin() throws Exception {
+        return prepareValidLogin(Role.ADMIN);
+    }
+
+    private LoginServlet prepareValidLogin(Role accountRole) throws Exception {
         String password = UUID.randomUUID().toString();
         String hash = PasswordHashes.generate(password);
         var role = new Rol();
-        role.setCodigo("ADMIN");
+        role.setCodigo(accountRole.name());
         var user = mock(Usuario.class);
         when(user.getId()).thenReturn(5);
         when(user.getUsername()).thenReturn("sintetico");
         when(user.getPasswordHash()).thenReturn(hash);
         when(user.getActivo()).thenReturn(true);
         when(user.getRol()).thenReturn(role);
-        var servlet = login(new AuthenticationService(name -> Optional.of(user)));
+        var servlet = login(new AuthenticationService(name -> Optional.of(user), id -> id == 5));
         submitToken(anonymousSession);
         when(request.getParameter("username")).thenReturn("sintetico");
         when(request.getParameter("password")).thenReturn(password);
@@ -114,8 +120,15 @@ class AuthWebTest {
     }
 
     @Test
+    void patientLoginRedirectsToPortalAndCreatesPatientSession() throws Exception {
+        prepareValidLogin(Role.PACIENTE).doPost(request, response);
+        verify(response).sendRedirect("/OdontoCita/portal", HttpServletResponse.SC_SEE_OTHER);
+        assertTrue(authenticatedAttributes.containsValue(new AuthenticatedUser(5, "sintetico", Role.PACIENTE)));
+    }
+
+    @Test
     void invalidCsrfBlocksLoginAndLogout() throws Exception {
-        var servlet = login(new AuthenticationService(name -> fail("No debe consultar usuarios")));
+        var servlet = login(new AuthenticationService(name -> fail("No debe consultar usuarios"), id -> false));
         WebSession.csrfToken(anonymousSession);
         when(request.getParameterValues("csrf")).thenReturn(new String[]{"incorrecto"});
 
@@ -126,12 +139,22 @@ class AuthWebTest {
         verify(anonymousSession, never()).invalidate();
     }
 
-    @Test
-    void logoutInvalidatesAuthenticatedSession() throws Exception {
-        authenticateSession(Role.ODONTOLOGO);
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void logoutInvalidatesAuthenticatedSession(Role role) throws Exception {
+        authenticateSession(role);
+        when(request.getServletPath()).thenReturn("/logout");
+        when(request.getMethod()).thenReturn("POST");
+        var chain = mock(FilterChain.class);
+        new AuthenticationFilter().doFilter(request, response, chain);
+        verify(chain).doFilter(request, response);
+        var logout = new LogoutServlet();
+        logout.doPost(request, response);
+        verify(response).sendError(HttpServletResponse.SC_FORBIDDEN);
+        verify(authenticatedSession, never()).invalidate();
         submitToken(authenticatedSession);
 
-        new LogoutServlet().doPost(request, response);
+        logout.doPost(request, response);
 
         verify(authenticatedSession).invalidate();
         verify(response).sendRedirect("/OdontoCita/login", HttpServletResponse.SC_SEE_OTHER);
@@ -169,12 +192,56 @@ class AuthWebTest {
         verify(response, times(2)).setHeader("Cache-Control", "no-store");
     }
 
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void internalRoutesKeepTheirExistingStaffPermissions(Role role) throws Exception {
+        var chain = mock(FilterChain.class);
+        var filter = new AuthenticationFilter();
+        authenticateSession(role);
+        for (String method : new String[]{"GET", "POST"}) {
+            for (String path : new String[]{"/dashboard", "/pacientes", "/citas", "/atenciones",
+                    "/odontologos", "/horarios"}) {
+                when(request.getMethod()).thenReturn(method);
+                when(request.getServletPath()).thenReturn(path);
+                filter.doFilter(request, response, chain);
+            }
+        }
+        if (role == Role.PACIENTE) {
+            verifyNoInteractions(chain);
+            verify(response, times(12)).setStatus(HttpServletResponse.SC_FORBIDDEN);
+        } else {
+            verify(chain, times(12)).doFilter(request, response);
+            verify(response, never()).setStatus(HttpServletResponse.SC_FORBIDDEN);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void treatmentRouteAllowsOnlyAdminForReadsAndWrites(Role role) throws Exception {
+        var chain = mock(FilterChain.class);
+        var filter = new AuthenticationFilter();
+        authenticateSession(role);
+        when(request.getServletPath()).thenReturn("/tratamientos");
+        when(request.getMethod()).thenReturn("GET", "POST");
+
+        filter.doFilter(request, response, chain);
+        filter.doFilter(request, response, chain);
+
+        if (role == Role.ADMIN) {
+            verify(chain, times(2)).doFilter(request, response);
+            verify(response, never()).setStatus(HttpServletResponse.SC_FORBIDDEN);
+        } else {
+            verifyNoInteractions(chain);
+            verify(response, times(2)).setStatus(HttpServletResponse.SC_FORBIDDEN);
+        }
+    }
+
     @Test
     void persistenceFailureLogsOnlyGenericMessage() throws Exception {
         String secret = UUID.randomUUID().toString();
         var servlet = login(new AuthenticationService(name -> {
             throw new PersistenceException(secret);
-        }));
+        }, id -> false));
         submitToken(anonymousSession);
         when(request.getParameter("username")).thenReturn("sintetico");
         when(request.getParameter("password")).thenReturn(secret);

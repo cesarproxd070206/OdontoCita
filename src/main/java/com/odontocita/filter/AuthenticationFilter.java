@@ -20,14 +20,18 @@ import java.util.regex.Pattern;
 public class AuthenticationFilter implements Filter {
 
     private static final Pattern PUBLIC_ASSET = Pattern.compile("/assets/(css|js|img)/[^/]+");
-    private static final Map<String, Set<Role>> PRIVATE_ROLES = Map.of(
-            "/dashboard", EnumSet.allOf(Role.class),
-            "/pacientes", EnumSet.allOf(Role.class),
-            "/citas", EnumSet.allOf(Role.class),
-            "/atenciones", EnumSet.allOf(Role.class),
-            "/odontologos", EnumSet.allOf(Role.class),
-            "/horarios", EnumSet.allOf(Role.class),
-            "/logout", EnumSet.allOf(Role.class));
+    private static final Set<Role> STAFF = Set.of(Role.ADMIN, Role.RECEPCION, Role.ODONTOLOGO);
+    private static final Map<String, Set<Role>> PRIVATE_ROLES = Map.ofEntries(
+            Map.entry("/dashboard", STAFF),
+            Map.entry("/pacientes", STAFF),
+            Map.entry("/citas", STAFF),
+            Map.entry("/atenciones", STAFF),
+            Map.entry("/tratamientos", EnumSet.of(Role.ADMIN)),
+            Map.entry("/invitaciones-paciente", EnumSet.of(Role.ADMIN)),
+            Map.entry("/odontologos", STAFF),
+            Map.entry("/horarios", STAFF),
+            Map.entry("/portal", EnumSet.of(Role.PACIENTE)),
+            Map.entry("/logout", EnumSet.of(Role.ADMIN, Role.RECEPCION, Role.ODONTOLOGO, Role.PACIENTE)));
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -42,7 +46,7 @@ public class AuthenticationFilter implements Filter {
             return;
         }
         result.setHeader("Cache-Control", "no-store");
-        if ("/login".equals(path)) {
+        if ("/login".equals(path) || "/activar-cuenta".equals(path)) {
             chain.doFilter(request, response);
             return;
         }

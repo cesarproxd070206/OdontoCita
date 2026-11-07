@@ -7,14 +7,17 @@ import com.odontocita.security.Role;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 public final class AuthenticationService {
 
     private final Function<String, Optional<Usuario>> users;
+    private final IntPredicate activePatient;
     private final String dummyHash = PasswordHashes.generate(UUID.randomUUID().toString());
 
-    public AuthenticationService(Function<String, Optional<Usuario>> users) {
+    public AuthenticationService(Function<String, Optional<Usuario>> users, IntPredicate activePatient) {
         this.users = users;
+        this.activePatient = activePatient;
     }
 
     public Optional<AuthenticatedUser> authenticate(String username, String password) {
@@ -29,11 +32,15 @@ public final class AuthenticationService {
                 || user.getId() == null || user.getRol() == null || user.getRol().getCodigo() == null) {
             return Optional.empty();
         }
+        Role role;
         try {
-            return Optional.of(new AuthenticatedUser(user.getId(), user.getUsername(),
-                    Role.valueOf(user.getRol().getCodigo())));
+            role = Role.valueOf(user.getRol().getCodigo());
         } catch (IllegalArgumentException unknownRole) {
             return Optional.empty();
         }
+        if (role == Role.PACIENTE && !activePatient.test(user.getId())) {
+            return Optional.empty();
+        }
+        return Optional.of(new AuthenticatedUser(user.getId(), user.getUsername(), role));
     }
 }

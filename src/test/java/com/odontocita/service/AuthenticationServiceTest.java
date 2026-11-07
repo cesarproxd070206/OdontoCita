@@ -6,8 +6,11 @@ import com.odontocita.security.PasswordHashes;
 import com.odontocita.security.Role;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntPredicate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -20,6 +23,7 @@ class AuthenticationServiceTest {
 
     private Usuario user;
     private AuthenticationService service;
+    private final IntPredicate activePatient = mock(IntPredicate.class);
 
     @BeforeEach
     void setUp() {
@@ -32,15 +36,29 @@ class AuthenticationServiceTest {
         when(user.getActivo()).thenReturn(true);
         when(user.getRol()).thenReturn(role);
         service = new AuthenticationService(name -> USERNAME.equals(name)
-                ? Optional.of(user) : Optional.empty());
+                ? Optional.of(user) : Optional.empty(), activePatient);
     }
 
-    @Test
-    void authenticatesSyntheticAccountUsingBcrypt() {
+    @ParameterizedTest
+    @EnumSource(value = Role.class, names = {"ADMIN", "RECEPCION", "ODONTOLOGO"})
+    void authenticatesSyntheticAccountUsingBcrypt(Role role) {
+        user.getRol().setCodigo(role.name());
         assertTrue(PasswordHashes.matches(PASSWORD, HASH));
         var identity = service.authenticate(USERNAME, PASSWORD).orElseThrow();
         assertEquals(USERNAME, identity.username());
-        assertEquals(Role.RECEPCION, identity.role());
+        assertEquals(role, identity.role());
+        verifyNoInteractions(activePatient);
+    }
+
+    @Test
+    void patientLoginRequiresAnActiveLinkedRecord() {
+        user.getRol().setCodigo("PACIENTE");
+        assertTrue(service.authenticate(USERNAME, PASSWORD).isEmpty());
+        when(activePatient.test(15)).thenReturn(true);
+        assertEquals(Role.PACIENTE, service.authenticate(USERNAME, PASSWORD).orElseThrow().role());
+        when(user.getActivo()).thenReturn(false);
+        assertTrue(service.authenticate(USERNAME, PASSWORD).isEmpty());
+        verify(activePatient, times(2)).test(15);
     }
 
     @Test

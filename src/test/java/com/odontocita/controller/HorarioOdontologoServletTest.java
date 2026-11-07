@@ -39,7 +39,7 @@ class HorarioOdontologoServletTest {
 
     @Test
     void readsWeeklySchedulesForEachRoleAndRejectsForeignParameters() throws Exception {
-        for (Role role : Role.values()) {
+        for (Role role : List.of(Role.ADMIN, Role.RECEPCION, Role.ODONTOLOGO)) {
             login(role);
             servlet.doGet(request, response);
         }

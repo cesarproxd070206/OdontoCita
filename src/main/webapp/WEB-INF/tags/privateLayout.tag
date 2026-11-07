@@ -13,8 +13,14 @@
     <layout:designStyles/>
     <link rel="stylesheet" href="<c:url value='/assets/css/access.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/workspace.css'/>">
-    <c:if test="${section eq 'dashboard'}">
+    <c:if test="${section eq 'portal'}">
+        <link rel="stylesheet" href="<c:url value='/assets/css/portal.css'/>">
+    </c:if>
+    <c:if test="${section eq 'dashboard' or section eq 'tratamientos'}">
         <link rel="stylesheet" href="<c:url value='/assets/css/dashboard.css'/>">
+    </c:if>
+    <c:if test="${section eq 'tratamientos'}">
+        <link rel="stylesheet" href="<c:url value='/assets/css/tratamientos.css'/>">
     </c:if>
     <c:if test="${section eq 'pacientes'}">
         <link rel="stylesheet" href="<c:url value='/assets/css/pacientes.css'/>">
@@ -60,7 +66,7 @@
         </header>
         <aside class="workspace-sidebar" id="navegacion-privada" popover="auto" aria-label="Barra lateral">
             <div class="workspace-sidebar-heading">
-                <a class="brand workspace-brand" href="<c:url value='/'/>">
+                <a class="brand workspace-brand" href="<c:url value="${section eq 'portal' ? '/portal' : '/'}"/>">
                     <span class="workspace-logo"><img src="<c:url value='/assets/img/favicon.svg'/>" width="36" height="36" alt=""></span>
                     OdontoCita
                 </a>
@@ -69,6 +75,28 @@
                     <svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#close'/>"/></svg>
                 </button>
             </div>
+            <c:choose>
+            <c:when test="${section eq 'portal'}">
+                <nav class="private-nav" aria-label="Navegación del paciente">
+                    <p class="workspace-nav-label">Mi portal</p>
+                    <a class="private-nav-link" href="<c:url value='/portal'/>" aria-current="page">
+                        <svg class="oc-icon" aria-hidden="true"><use href="<c:url value='/assets/img/icons.svg#dashboard'/>"/></svg> Inicio
+                    </a>
+                    <a class="private-nav-link" href="#mis-citas">
+                        <svg class="oc-icon" aria-hidden="true"><use href="<c:url value='/assets/img/icons.svg#calendar'/>"/></svg> Mis citas
+                    </a>
+                    <a class="private-nav-link" href="#mis-atenciones">
+                        <svg class="oc-icon" aria-hidden="true"><use href="<c:url value='/assets/img/icons.svg#activity'/>"/></svg> Mis atenciones
+                    </a>
+                    <a class="private-nav-link" href="#mis-pagos">
+                        <svg class="oc-icon" aria-hidden="true"><use href="<c:url value='/assets/img/icons.svg#id-card'/>"/></svg> Mis pagos
+                    </a>
+                    <a class="private-nav-link" href="#mi-perfil">
+                        <svg class="oc-icon" aria-hidden="true"><use href="<c:url value='/assets/img/icons.svg#user'/>"/></svg> Mi perfil
+                    </a>
+                </nav>
+            </c:when>
+            <c:otherwise>
             <nav class="private-nav" aria-label="Navegación del consultorio">
                 <p class="workspace-nav-label">Consultorio</p>
                 <a class="private-nav-link" href="<c:url value='/dashboard'/>" aria-current="${section eq 'dashboard' ? 'page' : 'false'}">
@@ -87,6 +115,12 @@
                     <svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#activity'/>"/></svg>
                     Atenciones
                 </a>
+                <c:if test="${not empty identity and identity.role() eq 'ADMIN'}">
+                    <a class="private-nav-link" href="<c:url value='/tratamientos'/>" aria-current="${section eq 'tratamientos' ? 'page' : 'false'}">
+                        <svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#activity'/>"/></svg>
+                        Tratamientos
+                    </a>
+                </c:if>
                 <a class="private-nav-link" href="<c:url value='/odontologos'/>" aria-current="${section eq 'odontologos' ? 'page' : 'false'}">
                     <svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#id-card'/>"/></svg>
                     Odontólogos
@@ -96,6 +130,8 @@
                     Horarios
                 </a>
             </nav>
+            </c:otherwise>
+            </c:choose>
             <form class="workspace-logout" action="<c:url value='/logout'/>" method="post">
                 <input type="hidden" name="csrf" value="<c:out value='${requestScope.csrfToken}'/>">
                 <button class="btn workspace-logout-button" type="submit">

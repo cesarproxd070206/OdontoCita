@@ -140,6 +140,7 @@ public class PacienteServlet extends HttpServlet {
             return false;
         }
         request.setAttribute("canWrite", user.role() == Role.ADMIN || user.role() == Role.RECEPCION);
+        request.setAttribute("canInvite", user.role() == Role.ADMIN);
         request.setAttribute("csrfToken", WebSession.csrfToken(session));
         return true;
     }

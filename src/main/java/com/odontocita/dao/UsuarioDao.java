@@ -33,6 +33,16 @@ public final class UsuarioDao implements AutoCloseable {
         }
     }
 
+    public Optional<String> findActivePatientName(int userId) {
+        try (var em = factory().createEntityManager()) {
+            return Optional.ofNullable(em.createQuery("""
+                    select concat(p.nombres, ' ', p.apellidos)
+                    from Paciente p join p.usuario u
+                    where u.id = :id and u.activo = true and p.activo = true and u.rol.codigo = 'PACIENTE'
+                    """, String.class).setParameter("id", userId).getSingleResultOrNull());
+        }
+    }
+
     private synchronized EntityManagerFactory factory() {
         if (factory == null) {
             factory = factorySupplier.get();

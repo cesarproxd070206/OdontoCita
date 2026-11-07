@@ -13,6 +13,10 @@
                     <p class="patient-id mb-0"><svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#id-card'/>"/></svg> DNI <span class="patient-number"><c:out value='${patient.dni}'/></span></p>
                 </div>
             </div>
+            <c:if test="${canInvite}">
+                <c:url var="invitacionUrl" value="/invitaciones-paciente"><c:param name="paciente" value="${patient.id}"/></c:url>
+                <a class="btn btn-outline-secondary patient-action" href="<c:out value='${invitacionUrl}'/>">Invitación de cuenta</a>
+            </c:if>
             <c:if test="${canWrite}">
                 <c:url var="editarUrl" value="/pacientes"><c:param name="vista" value="editar"/><c:param name="id" value="${patient.id}"/></c:url>
                 <a class="btn access-button patient-action" href="<c:out value='${editarUrl}'/>"><svg class="oc-icon" aria-hidden="true" focusable="false"><use href="<c:url value='/assets/img/icons.svg#edit'/>"/></svg> Editar paciente</a>

@@ -50,3 +50,21 @@ desktop.ini
 playwright-report/
 test-results/
 screenshots/
+
+# Entornos locales y archivos de acceso
+acceso-qa.json
+portal-qa/
+qa/
+tomcat-qa/
+mariadb-qa/
+*.pid
+*.pfx
+*.p12
+*.jks
+*.keystore
+*token*.json
+*token*.txt
+*credential*.json
+*credencial*.json
+/dumps/
+/sql/odontocita_demo.sql

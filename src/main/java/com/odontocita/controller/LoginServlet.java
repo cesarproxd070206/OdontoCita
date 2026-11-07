@@ -3,6 +3,7 @@ package com.odontocita.controller;
 import com.odontocita.dao.UsuarioDao;
 import com.odontocita.security.AuthenticatedUser;
 import com.odontocita.security.LoginThrottle;
+import com.odontocita.security.Role;
 import com.odontocita.security.WebSession;
 import com.odontocita.service.AuthenticationService;
 import jakarta.persistence.PersistenceException;
@@ -25,7 +26,7 @@ public class LoginServlet extends HttpServlet {
 
     public LoginServlet() {
         dao = new UsuarioDao();
-        authentication = new AuthenticationService(dao::findByUsername);
+        authentication = new AuthenticationService(dao::findByUsername, id -> dao.findActivePatientName(id).isPresent());
     }
 
     LoginServlet(AuthenticationService authentication) {
@@ -36,8 +37,9 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (WebSession.current(request) != null) {
-            response.sendRedirect(request.getContextPath() + "/dashboard");
+        var current = WebSession.current(request);
+        if (current != null) {
+            response.sendRedirect(request.getContextPath() + landing(current));
             return;
         }
         showForm(request, response, HttpServletResponse.SC_OK, null);
@@ -51,8 +53,9 @@ public class LoginServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-        if (WebSession.current(request) != null) {
-            redirectToDashboard(request, response);
+        var current = WebSession.current(request);
+        if (current != null) {
+            redirectAfterLogin(request, response, current);
             return;
         }
         if (!throttle.allow(request.getRemoteAddr())) {
@@ -75,11 +78,16 @@ public class LoginServlet extends HttpServlet {
             return;
         }
         WebSession.signIn(request, user.get());
-        redirectToDashboard(request, response);
+        redirectAfterLogin(request, response, user.get());
     }
 
-    private void redirectToDashboard(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.sendRedirect(request.getContextPath() + "/dashboard", HttpServletResponse.SC_SEE_OTHER);
+    private static void redirectAfterLogin(HttpServletRequest request, HttpServletResponse response, AuthenticatedUser user)
+            throws IOException {
+        response.sendRedirect(request.getContextPath() + landing(user), HttpServletResponse.SC_SEE_OTHER);
+    }
+
+    private static String landing(AuthenticatedUser user) {
+        return user.role() == Role.PACIENTE ? "/portal" : "/dashboard";
     }
 
     private void showForm(HttpServletRequest request, HttpServletResponse response, int status, String error)

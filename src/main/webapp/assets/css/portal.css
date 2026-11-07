@@ -1,0 +1,36 @@
+.portal-welcome {
+    overflow-wrap: anywhere;
+}
+.portal-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: var(--oc-space-3);
+    scroll-margin-block-start: 5rem;
+}
+.portal-card h3 {
+    margin-block-end: var(--oc-space-1);
+    font-size: 1.125rem;
+}
+.portal-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--oc-radius-control);
+    background: var(--oc-accent-soft);
+    color: var(--oc-accent-hover);
+}
+.portal-status {
+    grid-column: 2;
+    justify-self: start;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    background: var(--oc-subtle);
+    color: var(--oc-muted);
+    font-size: .8125rem;
+    font-weight: 650;
+}
+.portal-card:target {
+    border-color: var(--oc-accent-hover);
+}

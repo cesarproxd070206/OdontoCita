@@ -59,7 +59,7 @@ class AtencionDaoTest {
         when(cita.getHoraInicio()).thenReturn(HORARIO.inicio());
         var inactivo = new Tratamiento();
         inactivo.setActivo(false);
-        when(em.find(Tratamiento.class, 4)).thenReturn(null, inactivo);
+        when(em.find(Tratamiento.class, 4, LockModeType.PESSIMISTIC_READ)).thenReturn(null, inactivo);
         registrarFalla(3, TRATAMIENTO_NO_DISPONIBLE);
         registrarFalla(3, TRATAMIENTO_NO_DISPONIBLE);
         verify(em, never()).persist(any());
@@ -70,7 +70,7 @@ class AtencionDaoTest {
         when(em.find(Cita.class, 1, LockModeType.PESSIMISTIC_WRITE)).thenReturn(cita);
         var tratamiento = new Tratamiento();
         tratamiento.setPrecio(new BigDecimal("25.00"));
-        when(em.find(Tratamiento.class, 4)).thenReturn(tratamiento);
+        when(em.find(Tratamiento.class, 4, LockModeType.PESSIMISTIC_READ)).thenReturn(tratamiento);
         doThrow(new PersistenceException("internal")).when(em).persist(any(DetalleAtencion.class));
         registrarFalla(3, PERSISTENCIA);
         var orden = inOrder(tx, em);
@@ -89,7 +89,7 @@ class AtencionDaoTest {
         when(em.find(Cita.class, 1, LockModeType.PESSIMISTIC_WRITE)).thenReturn(cita);
         var tratamiento = new Tratamiento();
         tratamiento.setPrecio(new BigDecimal("25.00"));
-        when(em.find(Tratamiento.class, 4)).thenReturn(tratamiento);
+        when(em.find(Tratamiento.class, 4, LockModeType.PESSIMISTIC_READ)).thenReturn(tratamiento);
         var update = mock(Query.class, RETURNS_SELF);
         when(em.createQuery(contains("update Cita c set c.estado = :atendida"))).thenReturn(update);
         when(update.executeUpdate()).thenReturn(0);
