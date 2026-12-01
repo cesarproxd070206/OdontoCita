@@ -24,7 +24,9 @@ public class LoginServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/inicio");  // ya inició sesión
             return;
         }
-        if (request.getParameter("salio") != null) {
+        if (request.getParameter("revocada") != null) {
+            request.setAttribute("error", "Tu cuenta o tus permisos cambiaron. Consulta con el administrador antes de volver a entrar.");
+        } else if (request.getParameter("salio") != null) {
             request.setAttribute("aviso", "Cerraste sesión correctamente.");
         } else if (request.getParameter("vencio") != null) {
             request.setAttribute("error", "La página estuvo abierta mucho tiempo. Vuelve a escribir tus datos.");

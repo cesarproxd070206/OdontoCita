@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Objects;
+import pe.odontocita.negocio.AutenticacionNegocio;
 
 /**
  * Segundo filtro: control de acceso en el servidor (RNF03).
@@ -22,6 +23,7 @@ import java.util.Objects;
 public class FiltroAcceso implements Filter {
 
     static final String DESTINO = "destino";
+    private final AutenticacionNegocio autenticacion = new AutenticacionNegocio();
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain cadena)
@@ -53,6 +55,14 @@ public class FiltroAcceso implements Filter {
                 request.getSession().setAttribute(DESTINO, consulta == null ? ruta : ruta + "?" + consulta);
             }
             response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+
+        // Una baja debe afectar también a quien ya tenía una sesión abierta.
+        if (!autenticacion.sesionVigente(usuario)) {
+            sesion.invalidate();
+            response.setHeader("Cache-Control", "no-store");
+            response.sendRedirect(request.getContextPath() + "/login?revocada=1");
             return;
         }
 
