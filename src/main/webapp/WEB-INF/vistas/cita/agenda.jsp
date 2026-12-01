@@ -102,6 +102,7 @@
                                 <span class="badge estado-${c.estado}">${c.estado.texto}</span>
                                 <c:if test="${not empty c.motivoCancelacion}">
                                     <div class="small text-secondary"><c:out value="${c.motivoCancelacion}"/></div>
+                                    <div class="small text-secondary">Por <c:out value="${c.canceladoPor.nombreVisible}"/> el ${c.canceladoEnTexto}</div>
                                 </c:if>
                             </td>
                                 <td class="text-end">

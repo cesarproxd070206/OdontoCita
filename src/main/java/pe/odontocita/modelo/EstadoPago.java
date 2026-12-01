@@ -3,7 +3,9 @@ package pe.odontocita.modelo;
 /** Estado de cobro de una atención. */
 public enum EstadoPago {
     PENDIENTE("Por cobrar"),
-    PAGADA("Pagada");
+    PAGADA("Pagada"),
+    /** Hecha dentro de un plan de tratamiento: la paga el plan en cuotas, no se cobra aparte. */
+    CUBIERTA("Cubierta por plan");
 
     private final String texto;
 

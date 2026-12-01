@@ -37,6 +37,18 @@ public class ReporteDAO {
                 .getResultList();
     }
 
+    /** Cuántas cuotas de planes y cuánto dinero por cada medio de pago entre las dos fechas. */
+    public List<CobroPorMetodo> cuotasPorMetodo(LocalDateTime desde, LocalDateTime hasta) {
+        return em.createQuery("""
+                SELECT new pe.odontocita.dao.CobroPorMetodo(c.metodo, COUNT(c), SUM(c.monto))
+                FROM CuotaPlan c
+                WHERE c.pagadaEn >= :desde AND c.pagadaEn < :hasta
+                GROUP BY c.metodo""", CobroPorMetodo.class)
+                .setParameter("desde", desde)
+                .setParameter("hasta", hasta)
+                .getResultList();
+    }
+
     /** Cuántos cobros y cuánto dinero por cada medio de pago entre las dos fechas. */
     public List<CobroPorMetodo> cobrosPorMetodo(LocalDateTime desde, LocalDateTime hasta) {
         return em.createQuery("""

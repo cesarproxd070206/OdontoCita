@@ -11,6 +11,14 @@
             <input type="hidden" name="_csrf" value="${csrf}">
             <input type="hidden" name="accion" value="crear">
             <div class="row g-3">
+                <div class="col-12">
+                    <label for="nombreCompleto" class="form-label">Nombre y apellidos <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input type="text" class="form-control ${not empty errores.nombreCompleto ? 'is-invalid' : ''}" id="nombreCompleto" name="nombreCompleto"
+                           value="<c:out value='${f.v.nombreCompleto}'/>" maxlength="120" required autocomplete="off"
+                           aria-describedby="nombreCompleto-ayuda${not empty errores.nombreCompleto ? ' nombreCompleto-error' : ''}">
+                    <div id="nombreCompleto-ayuda" class="form-text">De la persona que usará la cuenta. Sale en las constancias de cobro.</div>
+                    <c:if test="${not empty errores.nombreCompleto}"><div id="nombreCompleto-error" class="invalid-feedback">${errores.nombreCompleto}</div></c:if>
+                </div>
                 <div class="col-md-6">
                     <label for="username" class="form-label">Usuario <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" class="form-control font-monospace ${not empty errores.username ? 'is-invalid' : ''}" id="username" name="username"

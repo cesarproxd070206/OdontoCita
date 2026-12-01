@@ -21,6 +21,7 @@ public class AtencionDAO {
                 JOIN FETCH a.cita c
                 JOIN FETCH c.paciente
                 JOIN FETCH c.odontologo
+                LEFT JOIN FETCH a.plan
                 LEFT JOIN FETCH a.detalles d
                 LEFT JOIN FETCH d.tratamiento
                 WHERE a.id = :id""", Atencion.class)

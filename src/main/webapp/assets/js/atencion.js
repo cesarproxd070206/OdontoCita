@@ -36,6 +36,9 @@
             fila.querySelector('[data-subtotal]').textContent = elegido ? 'S/ ' + soles.format(subtotal / 100) : '—';
         });
         total.textContent = 'S/ ' + soles.format(suma / 100);
+        // Para el formulario del plan: plan.js muestra cuánto sale cada cuota
+        tabla.dataset.centimos = String(suma);
+        tabla.dispatchEvent(new CustomEvent('totalcambio'));
     }
 
     function limpiar(fila) {

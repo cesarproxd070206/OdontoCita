@@ -1,0 +1,139 @@
+<!-- RF16: constancia interna del pago de una cuota del plan de tratamiento, tamaño A5. Sin datos clínicos (ni diagnóstico ni alergias). -->
+<jasperReport name="constancia_cuota" pageWidth="420" pageHeight="595" columnWidth="364" leftMargin="28" rightMargin="28" topMargin="28" bottomMargin="28" uuid="6e1d7f1f-7c2b-4a4f-8b62-1e3d8b2cae01">
+	<style name="Base" default="true" fontName="DejaVu Sans" fontSize="9.0"/>
+	<style name="Etiqueta" fontName="DejaVu Sans" fontSize="8.0" forecolor="#5F6B76"/>
+	<style name="Encabezado" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" bold="true" forecolor="#115E59" backcolor="#CCFBF1"/>
+	<parameter name="NUMERO" class="java.lang.String"/>
+	<parameter name="PACIENTE" class="java.lang.String"/>
+	<parameter name="DNI" class="java.lang.String"/>
+	<parameter name="ODONTOLOGO" class="java.lang.String"/>
+	<parameter name="PLAN" class="java.lang.String"/>
+	<parameter name="CUOTA" class="java.lang.String"/>
+	<parameter name="COBRADO_EL" class="java.lang.String"/>
+	<parameter name="MONTO" class="java.math.BigDecimal"/>
+	<parameter name="SALDO" class="java.math.BigDecimal"/>
+	<parameter name="METODO" class="java.lang.String"/>
+	<parameter name="REFERENCIA" class="java.lang.String"/>
+	<parameter name="COBRADO_POR" class="java.lang.String"/>
+	<parameter name="EMITIDA" class="java.lang.String"/>
+	<field name="numero" class="java.lang.Integer"/>
+	<field name="vence" class="java.lang.String"/>
+	<field name="monto" class="java.math.BigDecimal"/>
+	<field name="estado" class="java.lang.String"/>
+	<field name="esta" class="java.lang.Boolean"/>
+	<title height="156">
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c01" x="0" y="0" width="230" height="24" forecolor="#0F766E" fontSize="18.0" bold="true">
+			<text><![CDATA[OdontoCita]]></text>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c02" x="0" y="24" width="230" height="14" fontSize="10.0">
+			<text><![CDATA[Constancia de pago de cuota]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c03" x="230" y="4" width="134" height="20" fontSize="12.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{NUMERO}]]></expression>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c04" x="230" y="24" width="134" height="14" hTextAlign="Right" style="Etiqueta">
+			<expression><![CDATA["Cobrado el " + $P{COBRADO_EL}]]></expression>
+		</element>
+		<element kind="line" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c05" x="0" y="44" width="364" height="1" forecolor="#0F766E"/>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c06" x="0" y="54" width="80" height="16" style="Etiqueta">
+			<text><![CDATA[Paciente]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c07" x="80" y="54" width="284" height="16" bold="true" textAdjust="StretchHeight">
+			<expression><![CDATA[$P{PACIENTE} + "   ·   DNI " + $P{DNI}]]></expression>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c08" x="0" y="72" width="80" height="16" style="Etiqueta">
+			<text><![CDATA[Odontólogo]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c09" x="80" y="72" width="284" height="16">
+			<expression><![CDATA[$P{ODONTOLOGO}]]></expression>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c10" x="0" y="90" width="80" height="16" style="Etiqueta">
+			<text><![CDATA[Plan]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c11" x="80" y="90" width="284" height="16">
+			<expression><![CDATA[$P{PLAN}]]></expression>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c12" x="0" y="108" width="80" height="16" style="Etiqueta">
+			<text><![CDATA[Cuota]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c13" x="80" y="108" width="284" height="16" bold="true">
+			<expression><![CDATA[$P{CUOTA}]]></expression>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c14" x="0" y="134" width="364" height="16" fontSize="10.0" bold="true">
+			<text><![CDATA[Cronograma del plan]]></text>
+		</element>
+	</title>
+	<columnHeader height="18">
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c15" x="0" y="0" width="50" height="18" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Cuota]]></text>
+			<box leftPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c16" x="50" y="0" width="80" height="18" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Vence]]></text>
+			<box leftPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c17" x="130" y="0" width="74" height="18" hTextAlign="Right" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Monto S/]]></text>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c18" x="204" y="0" width="160" height="18" vTextAlign="Middle" style="Encabezado">
+			<text><![CDATA[Estado]]></text>
+			<box leftPadding="8"/>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="16">
+			<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c19" x="0" y="0" width="50" height="16" vTextAlign="Middle">
+				<expression><![CDATA[$F{numero}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c20" x="50" y="0" width="80" height="16" vTextAlign="Middle">
+				<expression><![CDATA[$F{vence}]]></expression>
+				<box leftPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c21" x="130" y="0" width="74" height="16" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{monto}]]></expression>
+				<box rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+			<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c22" x="204" y="0" width="160" height="16" vTextAlign="Middle">
+				<expression><![CDATA[$F{estado}]]></expression>
+				<box leftPadding="8"><bottomPen lineWidth="0.5" lineColor="#D0D7DE"/></box>
+			</element>
+		</band>
+	</detail>
+	<summary height="168">
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c23" x="154" y="8" width="110" height="22" fontSize="11.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[ESTA CUOTA]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c24" x="264" y="8" width="100" height="22" fontSize="13.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["S/ " + new java.text.DecimalFormat("#,##0.00", java.text.DecimalFormatSymbols.getInstance($P{REPORT_LOCALE})).format($P{MONTO})]]></expression>
+			<box rightPadding="4"><topPen lineWidth="1.0" lineColor="#0F766E"/></box>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c25" x="34" y="32" width="230" height="16" hTextAlign="Right" vTextAlign="Middle" style="Etiqueta">
+			<text><![CDATA[Saldo del plan después de este pago]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c26" x="264" y="32" width="100" height="16" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["S/ " + new java.text.DecimalFormat("#,##0.00", java.text.DecimalFormatSymbols.getInstance($P{REPORT_LOCALE})).format($P{SALDO})]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c27" x="0" y="60" width="80" height="16" style="Etiqueta">
+			<text><![CDATA[Medio de pago]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c28" x="80" y="60" width="284" height="16">
+			<expression><![CDATA[$P{METODO} + ($P{REFERENCIA} == null ? "" : "   ·   N.º de operación " + $P{REFERENCIA})]]></expression>
+		</element>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c29" x="0" y="78" width="80" height="16" style="Etiqueta">
+			<text><![CDATA[Cobrado por]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c30" x="80" y="78" width="284" height="16">
+			<expression><![CDATA[$P{COBRADO_POR}]]></expression>
+		</element>
+		<element kind="line" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c31" x="0" y="112" width="364" height="1" forecolor="#D0D7DE"/>
+		<element kind="staticText" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c32" x="0" y="118" width="364" height="24" italic="true" style="Etiqueta">
+			<text><![CDATA[Documento interno del consultorio. No es comprobante de pago (boleta ni factura). El medio electrónico solo se registra: el sistema no procesa dinero.]]></text>
+		</element>
+		<element kind="textField" uuid="2a1b4d63-9e2f-4a74-a4b3-7d8e0f1b2c33" x="0" y="144" width="364" height="14" style="Etiqueta">
+			<expression><![CDATA["Emitida el " + $P{EMITIDA}]]></expression>
+		</element>
+	</summary>
+</jasperReport>

@@ -29,7 +29,7 @@
         <h2 class="h6 text-secondary mb-2" id="titulo-cita">Cita</h2>
         <dl class="row small mb-0">
             <dt class="col-sm-3 fw-normal text-secondary">Paciente</dt>
-            <dd class="col-sm-9"><c:out value="${cita.paciente.nombreCompleto}"/> <span class="text-secondary">· DNI ${cita.paciente.dni}</span></dd>
+            <dd class="col-sm-9"><c:out value="${cita.paciente.nombreCompleto}"/><span class="text-secondary"> · DNI ${cita.paciente.dni}</span></dd>
             <dt class="col-sm-3 fw-normal text-secondary">Fecha y hora</dt>
             <dd class="col-sm-9">${cita.fechaTexto}, ${cita.horasTexto}</dd>
             <dt class="col-sm-3 fw-normal text-secondary">Motivo</dt>
@@ -44,9 +44,33 @@
     </div>
 </section>
 
+<%-- Plan de tratamiento: la atención dentro de un plan no se cobra aparte --%>
+<c:choose>
+    <c:when test="${not empty plan}">
+        <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" role="note">
+            <div><i class="bi bi-journal-medical" aria-hidden="true"></i> Atención dentro del <strong>plan ${plan.numeroTexto}</strong>:
+                solo sus tratamientos, con el precio del plan. No se cobra aparte.</div>
+            <c:if test="${f.nueva}">
+                <a class="btn btn-sm btn-outline-secondary" href="${ctx}/atenciones?accion=registrar&amp;cita=${cita.id}">Atender fuera del plan</a>
+            </c:if>
+        </div>
+    </c:when>
+    <c:when test="${not empty planes}">
+        <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2" role="note">
+            <div><i class="bi bi-journal-medical" aria-hidden="true"></i> Este paciente tiene ${fn:length(planes) == 1 ? 'un plan' : 'planes'} de tratamiento contigo.</div>
+            <div class="d-flex flex-wrap gap-2">
+                <c:forEach var="pl" items="${planes}">
+                    <a class="btn btn-sm btn-odonto" href="${ctx}/atenciones?accion=registrar&amp;cita=${cita.id}&amp;plan=${pl.id}">Atender dentro del plan ${pl.numeroTexto}</a>
+                </c:forEach>
+            </div>
+        </div>
+    </c:when>
+</c:choose>
+
 <form method="post" action="${ctx}/atenciones">
     <input type="hidden" name="_csrf" value="${csrf}">
     <input type="hidden" name="accion" value="guardar">
+    <input type="hidden" name="plan" value="<c:out value='${f.plan}'/>">
     <input type="hidden" name="id" value="<c:out value='${f.id}'/>">
     <input type="hidden" name="cita" value="<c:out value='${f.cita}'/>">
     <input type="hidden" name="version" value="<c:out value='${f.version}'/>">
@@ -82,7 +106,7 @@
                                     <c:forEach var="t" items="${tratamientos}">
                                         <c:set var="precio" value="${precios[t.id.toString()]}"/>
                                         <option value="${t.id}" data-precio="${precio}" ${fila.tratamiento == t.id.toString() ? 'selected' : ''}>
-                                            <c:out value="${t.nombre}"/> · S/ <fmt:formatNumber value="${precio}" minFractionDigits="2" maxFractionDigits="2"/></option>
+                                            <c:out value="${t.nombre}"/> · S/ <fmt:formatNumber value="${precio}" minFractionDigits="2" maxFractionDigits="2"/><c:if test="${not empty quedan}"> · quedan ${quedan[t.id.toString()]}</c:if></option>
                                     </c:forEach>
                                 </select>
                             </td>

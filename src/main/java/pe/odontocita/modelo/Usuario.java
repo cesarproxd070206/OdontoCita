@@ -24,6 +24,10 @@ public class Usuario {
     @Column(nullable = false, length = 60, unique = true)
     private String username;
 
+    /** Persona que usa la cuenta. En las cuentas de odontólogos va vacío: su nombre está en su ficha. */
+    @Column(name = "nombre_completo", length = 120)
+    private String nombreCompleto;
+
     /** Hash BCrypt; la contraseña nunca se guarda. */
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
@@ -81,8 +85,21 @@ public class Usuario {
         return estaBloqueado(Reloj.ahora());
     }
 
+    /** El nombre de la persona si se registró; si no, el nombre de usuario. Sale en la constancia y en la agenda. */
+    public String getNombreVisible() {
+        return nombreCompleto == null || nombreCompleto.isBlank() ? username : nombreCompleto;
+    }
+
     public Integer getId() {
         return id;
+    }
+
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
+
+    public void setNombreCompleto(String nombreCompleto) {
+        this.nombreCompleto = nombreCompleto;
     }
 
     public String getUsername() {

@@ -24,6 +24,7 @@ import pe.odontocita.util.Reloj;
 public class Cita {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -57,6 +58,14 @@ public class Cita {
     /** Solo se llena cuando la cita se cancela (RF09). */
     @Column(name = "motivo_cancelacion", length = 200)
     private String motivoCancelacion;
+
+    /** Usuario de recepción que la canceló. Vacío mientras no esté cancelada. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cancelado_por")
+    private Usuario canceladoPor;
+
+    @Column(name = "cancelado_en")
+    private LocalDateTime canceladoEn;
 
     /** Usuario de recepción que registró la cita. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -99,6 +108,22 @@ public class Cita {
     /** RN04: la inasistencia se marca recién cuando pasó la hora de fin. */
     public boolean puedeMarcarInasistencia(LocalDateTime ahora) {
         return isProgramada() && !ahora.isBefore(fecha.atTime(horaFin));
+    }
+
+    /**
+     * RF09: la cancela con su motivo, quién lo hizo y cuándo. Los cuatro datos cambian juntos
+     * porque la base no acepta una cita cancelada a medias (chk_cita_cancelacion).
+     */
+    public void cancelar(String motivo, Usuario quien, LocalDateTime ahora) {
+        estado = EstadoCita.CANCELADA;
+        motivoCancelacion = motivo;
+        canceladoPor = quien;
+        canceladoEn = ahora;
+    }
+
+    /** "24/10/2026 09:15", o "" si no está cancelada. */
+    public String getCanceladoEnTexto() {
+        return canceladoEn == null ? "" : canceladoEn.format(FECHA_HORA);
     }
 
     @PrePersist
@@ -172,8 +197,12 @@ public class Cita {
         return motivoCancelacion;
     }
 
-    public void setMotivoCancelacion(String motivoCancelacion) {
-        this.motivoCancelacion = motivoCancelacion;
+    public Usuario getCanceladoPor() {
+        return canceladoPor;
+    }
+
+    public LocalDateTime getCanceladoEn() {
+        return canceladoEn;
     }
 
     public Usuario getCreadoPor() {

@@ -34,7 +34,7 @@ public final class ConstanciaPdf {
         p.put("TOTAL", pago.getMonto());
         p.put("METODO", pago.getMetodo().getTexto());
         p.put("REFERENCIA", pago.getReferencia());
-        p.put("COBRADO_POR", pago.getUsuario().getUsername());
+        p.put("COBRADO_POR", pago.getUsuario().getNombreVisible());
         p.put("EMITIDA", Reloj.ahora().format(EMISION));  // "25/10/2026 12:17", igual que "Cobrado el"
 
         List<Map<String, ?>> filas = new ArrayList<>();

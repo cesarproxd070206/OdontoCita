@@ -29,7 +29,7 @@
                 <h2 class="h6 text-secondary mb-2" id="titulo-resumen">Atención</h2>
                 <dl class="row small mb-0">
                     <dt class="col-sm-4 fw-normal text-secondary">Paciente</dt>
-                    <dd class="col-sm-8"><c:out value="${cita.paciente.nombreCompleto}"/> <span class="text-secondary">· DNI ${cita.paciente.dni}</span></dd>
+                    <dd class="col-sm-8"><c:out value="${cita.paciente.nombreCompleto}"/><span class="text-secondary"> · DNI ${cita.paciente.dni}</span></dd>
                     <dt class="col-sm-4 fw-normal text-secondary">Odontólogo</dt>
                     <dd class="col-sm-8"><c:out value="${cita.odontologo.nombreCompleto}"/></dd>
                     <dt class="col-sm-4 fw-normal text-secondary">Cita</dt>
@@ -101,6 +101,8 @@
                     </div>
 
                     <button type="submit" class="btn btn-odonto w-100"><i class="bi bi-cash-coin" aria-hidden="true"></i> Registrar cobro</button>
+                    <a class="btn btn-outline-secondary w-100 mt-2" href="${ctx}/pagos?accion=cuotas&amp;atencion=${a.id}">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i> Cobrar en cuotas</a>
                     <a class="btn btn-link w-100 mt-1" href="${ctx}/pagos">Volver sin cobrar</a>
                 </form>
                 <p class="small text-secondary mb-0 mt-2">El sistema solo registra el medio de pago; no procesa dinero.</p>

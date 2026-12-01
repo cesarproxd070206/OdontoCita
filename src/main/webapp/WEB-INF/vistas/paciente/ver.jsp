@@ -115,4 +115,54 @@
     </div>
 </div>
 
+<%-- Planes de tratamiento (maestro con tratamientos y cuotas) --%>
+<section class="card border-0 shadow-sm mt-3" aria-labelledby="titulo-planes">
+    <div class="card-body pb-0 d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h2 class="h6 text-secondary mb-1" id="titulo-planes">Planes de tratamiento</h2>
+            <c:if test="${u.odontologo}"><p class="small text-secondary mb-0">Solo se muestran tus planes.</p></c:if>
+        </div>
+        <c:if test="${puedeCrearPlan and paciente.activo}">
+            <a class="btn btn-sm btn-odonto" href="${ctx}/planes?accion=nuevo&amp;paciente=${paciente.id}"><i class="bi bi-journal-plus" aria-hidden="true"></i> Nuevo plan</a>
+        </c:if>
+    </div>
+    <c:choose>
+        <c:when test="${empty planes}">
+            <div class="card-body text-secondary small" role="status">Este paciente no tiene planes de tratamiento.</div>
+        </c:when>
+        <c:otherwise>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 mt-2">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col">Plan</th>
+                        <c:if test="${not u.odontologo}"><th scope="col">Odontólogo</th></c:if>
+                        <th scope="col" class="text-end">Total</th>
+                        <th scope="col" class="text-end">Saldo</th>
+                        <th scope="col">Cuotas</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="p" items="${planes}">
+                        <tr>
+                            <td class="text-nowrap">${p.numeroTexto} · ${p.creadoEnTexto}</td>
+                            <c:if test="${not u.odontologo}"><td><c:out value="${p.odontologo.nombreCompleto}"/></td></c:if>
+                            <td class="text-end text-nowrap">S/ <fmt:formatNumber value="${p.total}" minFractionDigits="2" maxFractionDigits="2"/></td>
+                            <td class="text-end text-nowrap">S/ <fmt:formatNumber value="${p.saldo}" minFractionDigits="2" maxFractionDigits="2"/></td>
+                            <td class="text-nowrap">${p.cuotasPagadas} de ${p.numeroCuotas}
+                                <c:if test="${p.tieneCuotaVencidaEl(hoy)}"><span class="badge text-bg-danger ms-1">Cuota vencida</span></c:if></td>
+                            <td><%@ include file="/WEB-INF/plantilla/estado-plan.jspf" %></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="${ctx}/planes?accion=ver&amp;id=${p.id}">Ver
+                                <span class="visually-hidden">el plan ${p.numeroTexto}</span></a></td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</section>
+
 <%@ include file="/WEB-INF/plantilla/pie.jspf" %>

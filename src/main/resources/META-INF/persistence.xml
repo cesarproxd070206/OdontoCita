@@ -19,6 +19,9 @@
         <class>pe.odontocita.modelo.Paciente</class>
         <class>pe.odontocita.modelo.Cita</class>
         <class>pe.odontocita.modelo.Tratamiento</class>
+        <class>pe.odontocita.modelo.PlanTratamiento</class>
+        <class>pe.odontocita.modelo.DetallePlan</class>
+        <class>pe.odontocita.modelo.CuotaPlan</class>
         <class>pe.odontocita.modelo.Atencion</class>
         <class>pe.odontocita.modelo.DetalleAtencion</class>
         <class>pe.odontocita.modelo.Pago</class>

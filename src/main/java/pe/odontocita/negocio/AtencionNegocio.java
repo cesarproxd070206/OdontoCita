@@ -12,12 +12,14 @@ import java.util.Map;
 import java.util.Set;
 import pe.odontocita.dao.AtencionDAO;
 import pe.odontocita.dao.CitaDAO;
+import pe.odontocita.dao.PlanDAO;
 import pe.odontocita.dao.TratamientoDAO;
 import pe.odontocita.modelo.Atencion;
 import pe.odontocita.modelo.Cita;
 import pe.odontocita.modelo.DetalleAtencion;
 import pe.odontocita.modelo.EstadoCita;
 import pe.odontocita.modelo.EstadoPago;
+import pe.odontocita.modelo.PlanTratamiento;
 import pe.odontocita.modelo.Tratamiento;
 import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.Pagina;
@@ -58,13 +60,14 @@ public class AtencionNegocio {
             throw new ValidacionException(errores);
         }
         int idCita = Integer.parseInt(f.getCita());
+        Integer idPlan = f.getPlan().isEmpty() ? null : Integer.valueOf(f.getPlan());
         Map<Integer, Integer> cantidades = ReglasAtencion.cantidades(f);
         LocalDateTime ahora = Reloj.ahora();
         try {
             return Transaccion.resultado(em -> {
-                // Mismo orden que la agenda: odontólogo y luego la cita. Así no se cruza con una
+                // Mismo orden que la agenda: odontólogo, paciente y cita. Así no se cruza con una
                 // inasistencia o una cancelación que recepción haga al mismo tiempo.
-                Cita cita = new CitaDAO(em).bloquearConSuOdontologo(idCita);
+                Cita cita = new CitaDAO(em).bloquearConOdontologoYPaciente(idCita);
                 if (cita == null) {
                     throw new NegocioException("La cita no existe.");
                 }
@@ -73,7 +76,15 @@ public class AtencionNegocio {
                 Atencion atencion = new Atencion();
                 atencion.setCita(cita);
                 atencion.setObservaciones(textoOpcional(f.getObservaciones()));
-                ReglasAtencion.aplicar(atencion, cantidades, new TratamientoDAO(em).porIds(cantidades.keySet()));
+                if (idPlan == null) {
+                    ReglasAtencion.aplicar(atencion, cantidades, new TratamientoDAO(em).porIds(cantidades.keySet()));
+                } else {
+                    // Dentro de un plan: el plan se bloquea al final (después de la cita), como en todo el sistema
+                    PlanTratamiento plan = planDeLaCita(em, new PlanDAO(em).bloquear(idPlan), cita);
+                    revisarContraElPlan(em, plan, cantidades, null);
+                    ReglasAtencion.aplicar(atencion, cantidades, new TratamientoDAO(em).porIds(cantidades.keySet()), plan.getPrecios());
+                    atencion.cubrirCon(plan);  // no se cobra aparte: la paga el plan
+                }
                 new AtencionDAO(em).registrar(atencion);  // los detalles se guardan con ella (cascade)
                 cita.setEstado(EstadoCita.ATENDIDA);
                 return atencion.getId();
@@ -102,7 +113,7 @@ public class AtencionNegocio {
                 throw new NegocioException("La atención no existe.");
             }
             exigirSuya(atencion.getCita(), usuario);
-            if (!atencion.isPendiente()) {
+            if (!atencion.isCorregible()) {
                 throw new NegocioException("La atención ya fue cobrada: no se puede corregir (RN09).");
             }
             // @Version: si cambió desde que se abrió el formulario, no se pisa lo que hizo el otro
@@ -110,7 +121,14 @@ public class AtencionNegocio {
                 throw new NegocioException("La atención cambió desde que abriste el formulario. Revisa los datos y vuelve a corregir.");
             }
             atencion.setObservaciones(textoOpcional(f.getObservaciones()));
-            ReglasAtencion.aplicar(atencion, cantidades, new TratamientoDAO(em).porIds(cantidades.keySet()));
+            if (atencion.getPlan() == null) {
+                ReglasAtencion.aplicar(atencion, cantidades, new TratamientoDAO(em).porIds(cantidades.keySet()));
+            } else {
+                // Sigue en el mismo plan: se revisa contra lo presupuestado sin contar lo que ella misma tenía
+                PlanTratamiento plan = new PlanDAO(em).bloquear(atencion.getPlan().getId());
+                revisarContraElPlan(em, plan, cantidades, atencion.getId());
+                ReglasAtencion.aplicar(atencion, cantidades, new TratamientoDAO(em).porIds(cantidades.keySet()), plan.getPrecios());
+            }
             dao.subirVersion(atencion);
         });
     }
@@ -188,8 +206,58 @@ public class AtencionNegocio {
 
     /** ¿Puede corregirla este usuario ahora? (para mostrar el botón). */
     public boolean puedeCorregir(Atencion atencion, UsuarioSesion usuario) {
-        return usuario.isOdontologo() && atencion.isPendiente()
+        return usuario.isOdontologo() && atencion.isCorregible()
                 && atencion.getOdontologo().getId().equals(usuario.getIdOdontologo());
+    }
+
+    /** Planes (no anulados) del paciente con este odontólogo, para ofrecer «atender dentro del plan». */
+    public List<PlanTratamiento> planesParaAtender(Cita cita) {
+        return Transaccion.resultado(em -> {
+            PlanDAO dao = new PlanDAO(em);
+            List<PlanTratamiento> conAlgoPorHacer = new ArrayList<>();
+            for (PlanTratamiento plan : dao.paraAtender(cita.getPaciente().getId(), cita.getOdontologo().getId())) {
+                // Un plan ya hecho por completo (por ejemplo, una atención pasada a cuotas) no se ofrece
+                Map<Integer, Integer> quedan = ReglasPlan.restante(plan.getPlanificado(), dao.realizado(plan.getId(), null));
+                if (quedan.values().stream().anyMatch(n -> n > 0)) {
+                    conAlgoPorHacer.add(plan);
+                }
+            }
+            return conAlgoPorHacer;
+        });
+    }
+
+    /** El plan completo para el formulario de la atención, revisando que sea de esta cita. */
+    public PlanTratamiento planParaFormulario(int idPlan, Cita cita) {
+        return Transaccion.resultado(em -> planDeLaCita(em, new PlanDAO(em).buscarPorId(idPlan), cita));
+    }
+
+    /** Tratamiento -> cuánto queda por hacer del plan (al corregir, sin contar la propia atención). */
+    public Map<Integer, Integer> restanteDelPlan(PlanTratamiento plan, Atencion atencion) {
+        Integer excluir = atencion == null ? null : atencion.getId();
+        Map<Integer, Integer> hecho = Transaccion.resultado(em -> new PlanDAO(em).realizado(plan.getId(), excluir));
+        return ReglasPlan.restante(plan.getPlanificado(), hecho);
+    }
+
+    /** El plan tiene que ser del mismo paciente y del mismo odontólogo de la cita, y no estar anulado. */
+    private static PlanTratamiento planDeLaCita(EntityManager em, PlanTratamiento plan, Cita cita) {
+        if (plan == null || !plan.getPaciente().getId().equals(cita.getPaciente().getId())
+                || !plan.getOdontologo().getId().equals(cita.getOdontologo().getId())) {
+            throw new NegocioException("Ese plan no es de este paciente contigo.");
+        }
+        if (plan.isAnulado()) {
+            throw new NegocioException("El plan está anulado: registra la atención fuera del plan.");
+        }
+        return plan;
+    }
+
+    /** Solo tratamientos del plan y, con lo ya hecho, sin pasar de lo presupuestado. */
+    private static void revisarContraElPlan(EntityManager em, PlanTratamiento plan, Map<Integer, Integer> cantidades,
+                                            Integer excluirAtencion) {
+        String problema = ReglasPlan.revisarAtencion(plan.getPlanificado(),
+                new PlanDAO(em).realizado(plan.getId(), excluirAtencion), cantidades, plan.getNombres());
+        if (problema != null) {
+            throw new ValidacionException(Map.of("filas", problema));
+        }
     }
 
     /** RN10 + RN04 + RN13: su cita, sin atención todavía, programada y ya empezada. */

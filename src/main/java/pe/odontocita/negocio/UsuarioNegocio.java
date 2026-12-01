@@ -66,6 +66,7 @@ public class UsuarioNegocio {
                 }
                 Usuario nuevo = new Usuario();
                 nuevo.setUsername(username);
+                nuevo.setNombreCompleto(f.get("nombreCompleto"));
                 nuevo.setPasswordHash(BCrypt.hashpw(f.get("clave"), BCrypt.gensalt(10)));
                 nuevo.setRol(dao.rol(CodigoRol.valueOf(f.get("rol"))));
                 dao.registrar(nuevo);
@@ -77,6 +78,25 @@ public class UsuarioNegocio {
             }
             throw ex;
         }
+    }
+
+    /** Corrige el nombre de la persona. El de un odontólogo no va aquí: se cambia en su ficha. */
+    public void cambiarNombre(int id, Formulario f, UsuarioSesion usuario) {
+        exigirAdmin(usuario);
+        Map<String, String> errores = ValidacionAdmin.nombreCompleto(f);
+        if (!errores.isEmpty()) {
+            throw new ValidacionException(errores);
+        }
+        Transaccion.ejecutar(em -> {
+            Usuario u = new UsuarioDAO(em).buscarPorId(id);
+            if (u == null) {
+                throw new NegocioException("El usuario no existe.");
+            }
+            if (u.getRol().getCodigo() == CodigoRol.ODONTOLOGO) {
+                throw new NegocioException("El nombre de un odontólogo se cambia en Odontólogos.");
+            }
+            u.setNombreCompleto(f.get("nombreCompleto"));
+        });
     }
 
     /** Nadie se desactiva a sí mismo, y siempre queda al menos un administrador activo. */

@@ -1,0 +1,6 @@
+<%-- Insignia del estado del plan "p", con ícono y texto (no solo color) --%>
+<c:choose>
+    <c:when test="${p.estado == 'VIGENTE'}"><span class="badge text-bg-primary"><i class="bi bi-hourglass-split" aria-hidden="true"></i> ${p.estado.texto}</span></c:when>
+    <c:when test="${p.estado == 'PAGADO'}"><span class="badge text-bg-success"><i class="bi bi-check-circle" aria-hidden="true"></i> ${p.estado.texto}</span></c:when>
+    <c:otherwise><span class="badge text-bg-secondary"><i class="bi bi-slash-circle" aria-hidden="true"></i> ${p.estado.texto}</span></c:otherwise>
+</c:choose>

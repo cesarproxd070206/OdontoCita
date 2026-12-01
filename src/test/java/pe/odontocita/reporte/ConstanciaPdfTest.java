@@ -58,6 +58,7 @@ class ConstanciaPdfTest {
 
         Usuario recepcion = new Usuario();
         recepcion.setUsername("recepcion");
+        recepcion.setNombreCompleto("Milagros Torres Peña");
         Pago pago = new Pago();
         pago.setAtencion(atencion);
         pago.setMonto(atencion.getTotal());
@@ -115,6 +116,12 @@ class ConstanciaPdfTest {
                 () -> assertTrue(texto.contains("S/ 2,290.00"), texto),
                 () -> assertTrue(texto.contains("Yape / Plin"), texto),
                 () -> assertTrue(texto.contains("00987654"), texto));
+    }
+
+    @Test
+    @DisplayName("dice quién cobró con el nombre de la persona, no con su usuario")
+    void trae_quien_cobro() {
+        assertTrue(texto.contains("Milagros Torres Peña"), texto);
     }
 
     @Test

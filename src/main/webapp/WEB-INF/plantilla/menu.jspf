@@ -34,6 +34,11 @@
                            ${rutaActual == '/atenciones' ? 'aria-current="page"' : ''}><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
                             ${u.odontologo ? 'Mis atenciones' : 'Atenciones'}</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link ${rutaActual == '/planes' ? 'active' : ''}" href="${ctx}/planes"
+                           ${rutaActual == '/planes' ? 'aria-current="page"' : ''}><i class="bi bi-journal-medical" aria-hidden="true"></i>
+                            ${u.odontologo ? 'Mis planes' : 'Planes'}</a>
+                    </li>
                     <c:if test="${u.admin or u.recepcion}">
                         <li class="nav-item"><a class="nav-link ${rutaActual == '/pagos' ? 'active' : ''}" href="${ctx}/pagos"
                             ${rutaActual == '/pagos' ? 'aria-current="page"' : ''}><i class="bi bi-cash-coin" aria-hidden="true"></i> Cobros</a></li>

@@ -15,12 +15,16 @@ public class CitaDAO {
         this.em = em;
     }
 
-    /** Agenda de un día, con paciente y odontólogo ya cargados (JOIN FETCH). Si idOdontologo es null, de todos. */
+    /**
+     * Agenda de un día, con paciente y odontólogo ya cargados (JOIN FETCH). Si idOdontologo es null, de todos.
+     * LEFT JOIN FETCH para quien canceló: solo lo tienen las canceladas y el JSP muestra su nombre.
+     */
     public List<Cita> agenda(LocalDate fecha, Integer idOdontologo) {
         return em.createQuery("""
                 SELECT c FROM Cita c
                 JOIN FETCH c.paciente
                 JOIN FETCH c.odontologo
+                LEFT JOIN FETCH c.canceladoPor
                 WHERE c.fecha = :fecha
                   AND (:odontologo IS NULL OR c.odontologo.id = :odontologo)
                 ORDER BY c.horaInicio, c.odontologo.apellidos""", Cita.class)
@@ -59,16 +63,21 @@ public class CitaDAO {
     }
 
     /**
-     * Bloquea primero al odontólogo de la cita y después la cita, siempre en ese orden (o null si no existe).
+     * Bloquea odontólogo, paciente y cita, siempre en ese orden (o null si no existe).
      * Todo lo que cambia una cita (reprogramar, cancelar, inasistencia, registrar su atención) pasa por aquí.
      * La cita se lee recién después del bloqueo: si otra persona la acaba de cambiar, se ve su cambio.
      */
-    public Cita bloquearConSuOdontologo(int id) {
+    public Cita bloquearConOdontologoYPaciente(int id) {
         Integer idOdontologo = odontologoDe(id);
         if (idOdontologo == null) {
             return null;
         }
         new OdontologoDAO(em).bloquear(idOdontologo);
+        Integer idPaciente = em.createQuery("SELECT c.paciente.id FROM Cita c WHERE c.id = :id", Integer.class)
+                .setParameter("id", id)
+                .getSingleResult();
+        // Antes de bloquear la cita: otra reserva del mismo paciente puede estar consultando sus citas.
+        new PacienteDAO(em).bloquear(idPaciente);
         return bloquear(id);
     }
 
@@ -87,5 +96,17 @@ public class CitaDAO {
 
     public void registrar(Cita cita) {
         em.persist(cita);
+    }
+
+    /** Citas del paciente en ese día, aunque sean con distintos odontólogos. */
+    public List<Cita> ocupadasDePaciente(int idPaciente, LocalDate fecha) {
+        return em.createQuery("""
+                SELECT c FROM Cita c
+                WHERE c.paciente.id = :paciente AND c.fecha = :fecha AND c.estado IN :estados
+                ORDER BY c.horaInicio""", Cita.class)
+                .setParameter("paciente", idPaciente)
+                .setParameter("fecha", fecha)
+                .setParameter("estados", List.of(EstadoCita.PROGRAMADA, EstadoCita.ATENDIDA))
+                .getResultList();
     }
 }

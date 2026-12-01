@@ -27,12 +27,13 @@ INSERT INTO rol (codigo, descripcion) VALUES
 -- Hash BCrypt de "Demo2026"
 DECLARE @hash NVARCHAR(100) = N'$2a$10$uwJCRyHAH.N6vj/MQ0naTeGEN7TvbWZsYKHsVK5P/uG/IOmP8gKyG';
 
-INSERT INTO usuario (username, password_hash, id_rol) VALUES
-    (N'admin',      @hash, (SELECT id_rol FROM rol WHERE codigo = N'ADMIN')),
-    (N'recepcion',  @hash, (SELECT id_rol FROM rol WHERE codigo = N'RECEPCION')),
-    (N'dra.rojas',  @hash, (SELECT id_rol FROM rol WHERE codigo = N'ODONTOLOGO')),
-    (N'dr.vega',    @hash, (SELECT id_rol FROM rol WHERE codigo = N'ODONTOLOGO')),
-    (N'dra.campos', @hash, (SELECT id_rol FROM rol WHERE codigo = N'ODONTOLOGO'));
+-- El nombre de los odontólogos va en su ficha (tabla odontologo), por eso aquí queda en NULL
+INSERT INTO usuario (username, nombre_completo, password_hash, id_rol) VALUES
+    (N'admin',      N'Jorge Salazar Quiroz', @hash, (SELECT id_rol FROM rol WHERE codigo = N'ADMIN')),
+    (N'recepcion',  N'Milagros Torres Peña', @hash, (SELECT id_rol FROM rol WHERE codigo = N'RECEPCION')),
+    (N'dra.rojas',  NULL,                    @hash, (SELECT id_rol FROM rol WHERE codigo = N'ODONTOLOGO')),
+    (N'dr.vega',    NULL,                    @hash, (SELECT id_rol FROM rol WHERE codigo = N'ODONTOLOGO')),
+    (N'dra.campos', NULL,                    @hash, (SELECT id_rol FROM rol WHERE codigo = N'ODONTOLOGO'));
 
 -- -------------------------------------------------------------
 -- Especialidades, odontólogos y horarios
@@ -145,8 +146,13 @@ INSERT INTO cita (id_paciente, id_odontologo, fecha, hora_inicio, hora_fin, esta
     ((SELECT id FROM @p WHERE dni = N'45128763'), @rojas, @ayer, '08:00', '08:30', N'ATENDIDA',   N'Dolor en muela inferior', @recep),
     ((SELECT id FROM @p WHERE dni = N'47236981'), @rojas, @ayer, '08:30', '09:00', N'ATENDIDA',   N'Limpieza',                @recep),
     ((SELECT id FROM @p WHERE dni = N'72459813'), @rojas, @ayer, '09:00', '09:30', N'NO_ASISTIO', N'Control',                 @recep),
-    ((SELECT id FROM @p WHERE dni = N'41983276'), @vega,  @ayer, '09:00', '09:45', N'ATENDIDA',   N'Control de brackets',     @recep),
-    ((SELECT id FROM @p WHERE dni = N'70315984'), @vega,  @ayer, '10:00', '10:30', N'CANCELADA',  N'Evaluación de ortodoncia',@recep);
+    ((SELECT id FROM @p WHERE dni = N'41983276'), @vega,  @ayer, '09:00', '09:45', N'ATENDIDA',   N'Control de brackets',     @recep);
+
+-- La cancelada va aparte porque lleva su motivo, quién la canceló y cuándo (la base lo exige)
+INSERT INTO cita (id_paciente, id_odontologo, fecha, hora_inicio, hora_fin, estado, motivo,
+                  motivo_cancelacion, cancelado_por, cancelado_en, creado_por) VALUES
+    ((SELECT id FROM @p WHERE dni = N'70315984'), @vega,  @ayer, '10:00', '10:30', N'CANCELADA',
+     N'Evaluación de ortodoncia', N'El paciente avisó que tenía un viaje de trabajo', @recep, SYSDATETIME(), @recep);
 
 -- Hoy
 INSERT INTO cita (id_paciente, id_odontologo, fecha, hora_inicio, hora_fin, estado, motivo, creado_por) VALUES
@@ -163,6 +169,10 @@ INSERT INTO cita (id_paciente, id_odontologo, fecha, hora_inicio, hora_fin, esta
     ((SELECT id FROM @p WHERE dni = N'70984352'), @rojas,  @manana, '09:00', '09:30', N'PROGRAMADA', N'Blanqueamiento',    @recep),
     ((SELECT id FROM @p WHERE dni = N'45291837'), @vega,   @manana, '10:00', '10:45', N'PROGRAMADA', N'Control de brackets', @recep),
     ((SELECT id FROM @p WHERE dni = N'72168945'), @campos, @manana, '16:00', '17:00', N'PROGRAMADA', N'Endodoncia, 2.ª sesión', @recep);
+
+-- Hoy al mediodía: control de Rosa Chávez dentro de su plan de ortodoncia (para la demo de «Atender dentro del plan»)
+INSERT INTO cita (id_paciente, id_odontologo, fecha, hora_inicio, hora_fin, estado, motivo, creado_por) VALUES
+    ((SELECT id FROM @p WHERE dni = N'41983276'), @vega,   @hoy, '12:00', '12:30', N'PROGRAMADA', N'Control mensual de ortodoncia', @recep);
 
 -- -------------------------------------------------------------
 -- Atenciones de ayer: dos pendientes de cobro y una ya pagada
@@ -190,10 +200,31 @@ INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unit
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Profilaxis'),          1, 80.00),
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Aplicación de flúor'), 1, 40.00);
 
--- 3) Rosa Chávez con el Dr. Vega: control de ortodoncia -> PENDIENTE
+-- -------------------------------------------------------------
+-- Plan de tratamiento de Rosa Chávez con el Dr. Vega (ortodoncia), armado hace 40 días:
+-- 12 cuotas mensuales de S/ 160.00; la primera ya pagada y la segunda vencida hace unos días
+-- -------------------------------------------------------------
+DECLARE @plan INT, @rosa INT = (SELECT id FROM @p WHERE dni = N'41983276');
+DECLARE @inicioPlan DATE = DATEADD(DAY, -40, @hoy);
+INSERT INTO plan_tratamiento (id_paciente, id_odontologo, diagnostico, creado_en, total, numero_cuotas)
+VALUES (@rosa, @vega, N'Apiñamiento dental leve. Ortodoncia fija con controles mensuales.',
+        DATEADD(HOUR, 10, CAST(@inicioPlan AS DATETIME2(0))), 1920.00, 12);
+SET @plan = SCOPE_IDENTITY();
+INSERT INTO detalle_plan (id_plan, id_tratamiento, cantidad, precio_unitario) VALUES
+    (@plan, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Consulta y diagnóstico'), 1,  50.00),
+    (@plan, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Radiografía periapical'), 2,  35.00),
+    (@plan, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Control de ortodoncia'), 12, 150.00);
+-- Cuota n vence n-1 meses después del día en que se armó el plan
+INSERT INTO cuota_plan (id_plan, numero, vence, monto)
+SELECT @plan, n, DATEADD(MONTH, n - 1, @inicioPlan), 160.00
+FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12)) AS c(n);
+UPDATE cuota_plan SET pagada_en = DATEADD(HOUR, 10, CAST(@inicioPlan AS DATETIME2(0))), metodo = N'EFECTIVO', cobrado_por = @recep
+WHERE id_plan = @plan AND numero = 1;
+
+-- 3) Rosa Chávez con el Dr. Vega: control de ortodoncia -> CUBIERTA por su plan (no se cobra aparte)
 SET @cita = (SELECT id_cita FROM cita WHERE fecha = @ayer AND id_odontologo = @vega AND hora_inicio = '09:00');
-INSERT INTO atencion (id_cita, fecha_hora, observaciones, total)
-VALUES (@cita, DATEADD(MINUTE, 545, CAST(@ayer AS DATETIME2(0))), N'Se cambia arco superior.', 150.00);
+INSERT INTO atencion (id_cita, fecha_hora, observaciones, total, estado_pago, id_plan)
+VALUES (@cita, DATEADD(MINUTE, 545, CAST(@ayer AS DATETIME2(0))), N'Se cambia arco superior.', 150.00, N'CUBIERTA', @plan);
 SET @aten = SCOPE_IDENTITY();
 INSERT INTO detalle_atencion (id_atencion, id_tratamiento, cantidad, precio_unitario) VALUES
     (@aten, (SELECT id_tratamiento FROM tratamiento WHERE nombre = N'Control de ortodoncia'), 1, 150.00);
@@ -208,5 +239,7 @@ UNION ALL SELECT 'pacientes', COUNT(*) FROM paciente
 UNION ALL SELECT 'citas', COUNT(*) FROM cita
 UNION ALL SELECT 'atenciones', COUNT(*) FROM atencion
 UNION ALL SELECT 'detalles', COUNT(*) FROM detalle_atencion
-UNION ALL SELECT 'pagos', COUNT(*) FROM pago;
+UNION ALL SELECT 'pagos', COUNT(*) FROM pago
+UNION ALL SELECT 'planes', COUNT(*) FROM plan_tratamiento
+UNION ALL SELECT 'cuotas', COUNT(*) FROM cuota_plan;
 GO

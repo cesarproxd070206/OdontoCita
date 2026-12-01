@@ -25,7 +25,8 @@
                     <td class="font-monospace"><c:out value="${cu.username}"/>
                         <c:if test="${cu.id == sessionScope.usuario.idUsuario}"><span class="badge text-bg-light border ms-1">tú</span></c:if></td>
                     <td><c:out value="${cu.rol.descripcion}"/></td>
-                    <td><c:out value="${empty nombres[cu.id] ? '—' : nombres[cu.id]}"/></td>
+                    <%-- El nombre de un odontólogo viene de su ficha; el de los demás, de su cuenta --%>
+                    <td><c:out value="${not empty nombres[cu.id] ? nombres[cu.id] : (empty cu.nombreCompleto ? '—' : cu.nombreCompleto)}"/></td>
                     <td class="small text-secondary">${empty cu.ultimoAcceso ? 'Nunca' : fn:replace(cu.ultimoAcceso, 'T', ' ')}</td>
                     <td><c:set var="activo" value="${cu.activo}"/><%@ include file="/WEB-INF/plantilla/estado.jspf" %>
                         <c:if test="${cu.bloqueadaAhora}">
@@ -34,6 +35,9 @@
                         </c:if>
                     </td>
                     <td class="text-end text-nowrap">
+                        <c:if test="${empty nombres[cu.id]}">
+                            <a class="btn btn-sm btn-outline-secondary" href="${ctx}/admin/usuarios?accion=nombre&amp;id=${cu.id}"><i class="bi bi-pencil" aria-hidden="true"></i> Nombre</a>
+                        </c:if>
                         <a class="btn btn-sm btn-outline-secondary" href="${ctx}/admin/usuarios?accion=clave&amp;id=${cu.id}"><i class="bi bi-key" aria-hidden="true"></i> Contraseña</a>
                         <c:if test="${cu.id != sessionScope.usuario.idUsuario}">
                             <c:set var="accionUrl" value="${ctx}/admin/usuarios"/><c:set var="idRegistro" value="${cu.id}"/>

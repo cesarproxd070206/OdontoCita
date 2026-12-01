@@ -1,5 +1,6 @@
 package pe.odontocita.negocio;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -32,14 +33,19 @@ public final class ReglasAtencion {
         if (f.getObservaciones().length() > 500) {
             errores.put("observaciones", "Las observaciones no pueden pasar de 500 caracteres.");
         }
-        List<FormularioAtencion.Fila> filas = f.getFilas();
+        validarFilas(f.getFilas(), errores);
+        return errores;
+    }
+
+    /** Las filas del detalle (también las del plan): al menos una, hasta 30, cada una con tratamiento y cantidad de 1 a 32. */
+    static void validarFilas(List<FormularioAtencion.Fila> filas, Map<String, String> errores) {
         if (filas.isEmpty()) {
             errores.put("filas", "Agrega al menos un tratamiento.");
-            return errores;
+            return;
         }
         if (filas.size() > MAX_FILAS) {
             errores.put("filas", "Son demasiadas filas (máximo " + MAX_FILAS + ").");
-            return errores;
+            return;
         }
         List<String> malas = new ArrayList<>();
         for (int i = 0; i < filas.size(); i++) {
@@ -50,16 +56,15 @@ public final class ReglasAtencion {
         if (!malas.isEmpty()) {
             errores.put("filas", (malas.size() == 1 ? "Revisa la fila " : "Revisa las filas ") + String.join(", ", malas)
                     + ": elige el tratamiento y escribe una cantidad entera de 1 a " + MAX_CANTIDAD + ".");
-            return errores;
+            return;
         }
-        for (int total : cantidades(f).values()) {
+        for (int total : cantidades(filas).values()) {
             if (total > MAX_CANTIDAD) {
                 errores.put("filas", "Un mismo tratamiento no puede pasar de " + MAX_CANTIDAD
                         + " en total (las filas repetidas se suman).");
                 break;
             }
         }
-        return errores;
     }
 
     /** "3" -> 3 si está entre 1 y 32; si no, null. */
@@ -76,8 +81,12 @@ public final class ReglasAtencion {
      * si el odontólogo lo puso en dos filas, se suman las cantidades. Llamar después de validar.
      */
     public static Map<Integer, Integer> cantidades(FormularioAtencion f) {
+        return cantidades(f.getFilas());
+    }
+
+    public static Map<Integer, Integer> cantidades(List<FormularioAtencion.Fila> filas) {
         Map<Integer, Integer> cantidades = new LinkedHashMap<>();
-        for (FormularioAtencion.Fila fila : f.getFilas()) {
+        for (FormularioAtencion.Fila fila : filas) {
             cantidades.merge(Integer.valueOf(fila.getTratamiento()), cantidad(fila.getCantidad()), Integer::sum);
         }
         return cantidades;
@@ -91,6 +100,15 @@ public final class ReglasAtencion {
      * UNIQUE (atención, tratamiento). Al final recalcula el total, que debe ser mayor que cero (RN07).
      */
     public static void aplicar(Atencion atencion, Map<Integer, Integer> cantidades, Map<Integer, Tratamiento> catalogo) {
+        aplicar(atencion, cantidades, catalogo, null);
+    }
+
+    /**
+     * Igual, pero dentro de un plan: los tratamientos nuevos toman el precio guardado en el plan (no el de hoy)
+     * y no importa si después se desactivaron en el catálogo, porque el plan ya los incluía.
+     */
+    public static void aplicar(Atencion atencion, Map<Integer, Integer> cantidades, Map<Integer, Tratamiento> catalogo,
+                               Map<Integer, BigDecimal> preciosPlan) {
         Map<Integer, DetalleAtencion> quedan = new HashMap<>();
         for (DetalleAtencion d : List.copyOf(atencion.getDetalles())) {
             Integer idTratamiento = d.getTratamiento().getId();
@@ -107,14 +125,19 @@ public final class ReglasAtencion {
                 continue;
             }
             Tratamiento t = catalogo.get(e.getKey());
-            if (t == null || !t.isActivo()) {
+            BigDecimal precioPlan = preciosPlan == null ? null : preciosPlan.get(e.getKey());
+            if (preciosPlan != null && (t == null || precioPlan == null)) {
+                throw new ValidacionException(Map.of("filas", "Uno de los tratamientos no está en el plan. Quítalo de la lista."));
+            }
+            if (preciosPlan == null && (t == null || !t.isActivo())) {
                 throw new ValidacionException(Map.of("filas",
                         "Uno de los tratamientos ya no está disponible (fue desactivado). Quítalo de la lista."));
             }
             DetalleAtencion nuevo = new DetalleAtencion();
             nuevo.setTratamiento(t);
             nuevo.setCantidad(e.getValue());
-            nuevo.setPrecioUnitario(t.getPrecio());  // RN06: el precio de hoy queda guardado en el detalle
+            // RN06: queda guardado el precio de hoy (o el del plan, si la atención es del plan)
+            nuevo.setPrecioUnitario(precioPlan != null ? precioPlan : t.getPrecio());
             atencion.agregarDetalle(nuevo);
         }
         atencion.recalcularTotal();

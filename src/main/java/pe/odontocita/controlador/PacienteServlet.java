@@ -9,6 +9,7 @@ import pe.odontocita.negocio.AccesoDenegadoException;
 import pe.odontocita.negocio.FormularioPaciente;
 import pe.odontocita.negocio.NegocioException;
 import pe.odontocita.negocio.PacienteNegocio;
+import pe.odontocita.negocio.PlanNegocio;
 import pe.odontocita.negocio.ValidacionException;
 import pe.odontocita.seguridad.UsuarioSesion;
 import pe.odontocita.util.Reloj;
@@ -23,6 +24,7 @@ import pe.odontocita.util.Reloj;
 public class PacienteServlet extends ServletBase {
 
     private final PacienteNegocio negocio = new PacienteNegocio();
+    private final PlanNegocio planes = new PlanNegocio();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -43,6 +45,9 @@ public class PacienteServlet extends ServletBase {
                     request.setAttribute("paciente", negocio.obtener(id, usuario));
                     request.setAttribute("citas", negocio.historial(id, usuario));
                     request.setAttribute("puedeEditar", negocio.puedeEditar(usuario));
+                    request.setAttribute("planes", planes.dePaciente(id, usuario));
+                    request.setAttribute("puedeCrearPlan", planes.puedeCrear(usuario));
+                    request.setAttribute("hoy", Reloj.hoy());
                     mostrar(request, response, "paciente/ver.jsp");
                     break;
                 default:

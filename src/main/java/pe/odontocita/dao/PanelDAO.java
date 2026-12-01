@@ -40,7 +40,13 @@ public class PanelDAO {
                 .getSingleResult();
     }
 
+    /** Lo cobrado en el mes: cobros de atenciones más cuotas de planes. */
     public BigDecimal ingresosDelMes(YearMonth mes) {
+        return cobrosDelMes(mes).add(new PlanDAO(em).cobradoEntre(mes.atDay(1).atStartOfDay(),
+                mes.plusMonths(1).atDay(1).atStartOfDay()));
+    }
+
+    private BigDecimal cobrosDelMes(YearMonth mes) {
         return em.createQuery("""
                 SELECT COALESCE(SUM(p.monto), 0) FROM Pago p
                 WHERE p.fechaHora >= :desde AND p.fechaHora < :hasta""", BigDecimal.class)

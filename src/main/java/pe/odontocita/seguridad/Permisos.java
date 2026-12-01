@@ -25,6 +25,7 @@ public final class Permisos {
         MODULOS.put("/pacientes", EnumSet.allOf(CodigoRol.class));
         MODULOS.put("/citas", EnumSet.allOf(CodigoRol.class));
         MODULOS.put("/atenciones", EnumSet.allOf(CodigoRol.class));
+        MODULOS.put("/planes", EnumSet.allOf(CodigoRol.class));
     }
 
     private Permisos() {

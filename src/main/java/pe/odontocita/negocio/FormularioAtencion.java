@@ -17,6 +17,8 @@ public class FormularioAtencion {
     private String id = "";
     private String cita = "";
     private String version = "";
+    /** Plan que cubre la atención (vacío si se cobra aparte). */
+    private String plan = "";
     private String observaciones = "";
     private final List<Fila> filas = new ArrayList<>();
 
@@ -26,6 +28,7 @@ public class FormularioAtencion {
         f.id = uno(parametros, "id");
         f.cita = uno(parametros, "cita");
         f.version = uno(parametros, "version");
+        f.plan = uno(parametros, "plan");
         f.observaciones = uno(parametros, "observaciones");
         String[] tratamientos = parametros.getOrDefault("tratamiento", new String[0]);
         String[] cantidades = parametros.getOrDefault("cantidad", new String[0]);
@@ -45,6 +48,7 @@ public class FormularioAtencion {
         f.id = a.getId().toString();
         f.cita = a.getCita().getId().toString();
         f.version = String.valueOf(a.getVersion());
+        f.plan = a.getPlan() == null ? "" : a.getPlan().getId().toString();
         f.observaciones = a.getObservaciones() == null ? "" : a.getObservaciones();
         for (DetalleAtencion d : a.getDetalles()) {
             f.filas.add(new Fila(d.getTratamiento().getId().toString(), String.valueOf(d.getCantidad())));
@@ -54,8 +58,14 @@ public class FormularioAtencion {
 
     /** Nueva atención desde una cita. */
     public static FormularioAtencion nueva(int idCita) {
+        return nueva(idCita, "");
+    }
+
+    /** Nueva atención desde una cita, dentro de un plan (plan vacío = fuera de plan). */
+    public static FormularioAtencion nueva(int idCita, String plan) {
         FormularioAtencion f = new FormularioAtencion();
         f.cita = String.valueOf(idCita);
+        f.plan = plan == null ? "" : plan.trim();
         return f;
     }
 
@@ -78,6 +88,10 @@ public class FormularioAtencion {
 
     public String getVersion() {
         return version;
+    }
+
+    public String getPlan() {
+        return plan;
     }
 
     public String getObservaciones() {

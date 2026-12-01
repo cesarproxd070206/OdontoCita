@@ -127,6 +127,48 @@ class ValidacionAdminTest {
     }
 
     @Nested
+    @DisplayName("Nombre de la persona de una cuenta")
+    class NombreDeLaCuenta {
+
+        @ParameterizedTest(name = "rechaza el nombre \"{0}\"")
+        @ValueSource(strings = {"", "Al", "Ana 2", "ana@clinica", "<b>Ana</b>"})
+        void rechaza_nombres_invalidos(String nombre) {
+            assertTrue(ValidacionAdmin.nombreCompleto(f("nombreCompleto", nombre)).containsKey("nombreCompleto"));
+        }
+
+        @ParameterizedTest(name = "acepta el nombre \"{0}\"")
+        @ValueSource(strings = {"Ana", "Milagros Torres Peña", "María José O'Brien-Núñez", "Jorge A. Salazar"})
+        void acepta_nombres_reales(String nombre) {
+            assertTrue(ValidacionAdmin.nombreCompleto(f("nombreCompleto", nombre)).isEmpty());
+        }
+
+        @Test
+        @DisplayName("un nombre de más de 120 letras no entra en la columna")
+        void rechaza_nombre_largo() {
+            String largo = "a".repeat(121);
+
+            assertTrue(ValidacionAdmin.nombreCompleto(f("nombreCompleto", largo)).containsKey("nombreCompleto"));
+        }
+
+        @Test
+        @DisplayName("un usuario nuevo sin nombre no se crea")
+        void usuario_nuevo_exige_nombre() {
+            Formulario nuevo = f("rol", "RECEPCION", "username", "caja.tarde", "clave", "Clinica2026", "confirmar", "Clinica2026");
+
+            assertTrue(ValidacionAdmin.usuario(nuevo).containsKey("nombreCompleto"));
+        }
+
+        @Test
+        @DisplayName("un usuario nuevo con todos sus datos es válido")
+        void usuario_nuevo_completo() {
+            Formulario nuevo = f("nombreCompleto", "Rosa Díaz Vera", "rol", "RECEPCION", "username", "caja.tarde",
+                    "clave", "Clinica2026", "confirmar", "Clinica2026");
+
+            assertTrue(ValidacionAdmin.usuario(nuevo).isEmpty());
+        }
+    }
+
+    @Nested
     @DisplayName("Horarios (RN02)")
     class Horarios {
 

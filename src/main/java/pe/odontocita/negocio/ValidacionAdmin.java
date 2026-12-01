@@ -16,6 +16,7 @@ public final class ValidacionAdmin {
     /** Nombres de catálogo: letras, números y signos comunes ("Resina (2 caras)", "Endodoncia - molar"). */
     private static final Pattern NOMBRE_CATALOGO = Pattern.compile("[\\p{L}\\p{N} '.,()/+\\-]+");
     private static final Pattern NOMBRE_PERSONA = Pattern.compile("[\\p{L} '.\\-]{2,80}");
+    private static final Pattern NOMBRE_COMPLETO = Pattern.compile("[\\p{L} '.\\-]{3,120}");
     private static final Pattern COP = Pattern.compile("COP-\\d{4,6}");
     private static final Pattern USUARIO = Pattern.compile("[a-z0-9._\\-]{4,60}");
     private static final Pattern UNA_LETRA = Pattern.compile(".*\\p{L}.*");
@@ -90,11 +91,25 @@ public final class ValidacionAdmin {
     /** Usuario nuevo (administrador o recepción). */
     public static Map<String, String> usuario(Formulario f) {
         Map<String, String> errores = new LinkedHashMap<>();
+        nombreCompleto(f, errores);
         if (!"ADMIN".equals(f.get("rol")) && !"RECEPCION".equals(f.get("rol"))) {
             errores.put("rol", "Elige el rol. Las cuentas de odontólogos se crean desde Odontólogos.");
         }
         cuenta(f, errores);
         return errores;
+    }
+
+    /** Nombre de la persona que usa una cuenta de administrador o de recepción (al corregirlo). */
+    public static Map<String, String> nombreCompleto(Formulario f) {
+        Map<String, String> errores = new LinkedHashMap<>();
+        nombreCompleto(f, errores);
+        return errores;
+    }
+
+    private static void nombreCompleto(Formulario f, Map<String, String> errores) {
+        if (!NOMBRE_COMPLETO.matcher(f.get("nombreCompleto")).matches()) {
+            errores.put("nombreCompleto", "Escribe el nombre y los apellidos de la persona (solo letras, de 3 a 120 caracteres).");
+        }
     }
 
     /** Usuario y contraseña de una cuenta nueva. */

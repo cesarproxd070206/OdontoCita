@@ -7,11 +7,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import pe.odontocita.modelo.Atencion;
 import pe.odontocita.modelo.Cita;
+import pe.odontocita.modelo.DetallePlan;
+import pe.odontocita.modelo.PlanTratamiento;
 import pe.odontocita.modelo.Tratamiento;
 import pe.odontocita.negocio.AccesoDenegadoException;
 import pe.odontocita.negocio.AtencionNegocio;
@@ -41,7 +44,8 @@ public class AtencionServlet extends ServletBase {
             switch (accion(request, "listar")) {
                 case "registrar":
                     int idCita = entero(request, "cita");
-                    formulario(request, response, FormularioAtencion.nueva(idCita), negocio.citaParaAtender(idCita, usuario), null);
+                    formulario(request, response, FormularioAtencion.nueva(idCita, valor(request, "plan")),
+                            negocio.citaParaAtender(idCita, usuario), null);
                     break;
                 case "corregir":
                     Atencion aCorregir = negocio.obtener(entero(request, "id"), usuario);
@@ -157,9 +161,29 @@ public class AtencionServlet extends ServletBase {
     /** Formulario maestro-detalle: cabecera con los datos de la cita y una fila por tratamiento. */
     private void formulario(HttpServletRequest request, HttpServletResponse response, FormularioAtencion f,
                             Cita cita, Atencion atencion) throws ServletException, IOException {
-        List<Tratamiento> tratamientos = negocio.tratamientosPara(atencion);
+        PlanTratamiento plan = f.getPlan().isEmpty() ? null : negocio.planParaFormulario(Integer.parseInt(f.getPlan()), cita);
+        List<Tratamiento> tratamientos;
+        Map<Integer, BigDecimal> guardados;
+        if (plan == null) {
+            tratamientos = negocio.tratamientosPara(atencion);
+            guardados = AtencionNegocio.preciosGuardados(atencion);
+            if (atencion == null) {
+                // Si el paciente tiene un plan con este odontólogo, se ofrece atender dentro del plan
+                request.setAttribute("planes", negocio.planesParaAtender(cita));
+            }
+        } else {
+            // Dentro del plan solo se eligen sus tratamientos, con el precio del plan y lo que queda por hacer
+            tratamientos = new ArrayList<>();
+            for (DetallePlan d : plan.getDetalles()) {
+                tratamientos.add(d.getTratamiento());
+            }
+            guardados = plan.getPrecios();
+            Map<String, Integer> quedan = new HashMap<>();
+            negocio.restanteDelPlan(plan, atencion).forEach((id, n) -> quedan.put(id.toString(), n));
+            request.setAttribute("quedan", quedan);
+        }
+        request.setAttribute("plan", plan);
         // Precio por tratamiento (clave de texto, como llegan las filas): el guardado si ya estaba (RN06), si no el de hoy
-        Map<Integer, BigDecimal> guardados = AtencionNegocio.preciosGuardados(atencion);
         Map<String, BigDecimal> precios = new HashMap<>();
         for (Tratamiento t : tratamientos) {
             precios.put(t.getId().toString(), guardados.getOrDefault(t.getId(), t.getPrecio()));

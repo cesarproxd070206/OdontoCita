@@ -100,6 +100,7 @@ public class CitaNegocio {
             }
             // 3) Horario y cruces, con las citas que ya confirmaron los demás
             revisarAgenda(em, idOdontologo, fecha, inicio, fin, null);
+            revisarPaciente(em, paciente.getId(), fecha, inicio, fin, null);
 
             Cita cita = new Cita();
             cita.setPaciente(paciente);
@@ -141,6 +142,7 @@ public class CitaNegocio {
             }
             // RN12: al buscar cruces no se cuenta la propia cita
             revisarAgenda(em, cita.getOdontologo().getId(), fecha, inicio, fin, cita);
+            revisarPaciente(em, paciente.getId(), fecha, inicio, fin, cita);
             cita.setFecha(fecha);
             cita.setHoraInicio(inicio);
             cita.setHoraFin(fin);
@@ -164,8 +166,7 @@ public class CitaNegocio {
                         ? "La cita ya empezó o ya pasó. Si el paciente no vino, marca la inasistencia."
                         : "Solo se cancela una cita programada; " + estadoActual(cita));
             }
-            cita.setEstado(EstadoCita.CANCELADA);
-            cita.setMotivoCancelacion(limpio);
+            cita.cancelar(limpio, em.getReference(Usuario.class, usuario.getIdUsuario()), ahora);
             return cita;
         });
     }
@@ -191,9 +192,9 @@ public class CitaNegocio {
         return usuario.isRecepcion();
     }
 
-    /** Odontólogo y cita bloqueados, en ese orden (CitaDAO.bloquearConSuOdontologo). */
+    /** Odontólogo, paciente y cita bloqueados, en ese orden (CitaDAO.bloquearConOdontologoYPaciente). */
     private static Cita bloquearCita(EntityManager em, int id) {
-        Cita cita = new CitaDAO(em).bloquearConSuOdontologo(id);
+        Cita cita = new CitaDAO(em).bloquearConOdontologoYPaciente(id);
         if (cita == null) {
             throw new NegocioException("La cita no existe.");
         }
@@ -215,6 +216,16 @@ public class CitaNegocio {
             Cita otra = cruce.get();
             throw new ValidacionException(Map.of("inicio", "Se cruza con otra cita de ese odontólogo: "
                     + otra.getHorasTexto() + " (" + otra.getPaciente().getNombreCompleto() + ")."));
+        }
+    }
+
+    /** El paciente ya está bloqueado: dos reservas para él se comprueban una después de otra. */
+    private static void revisarPaciente(EntityManager em, int idPaciente, LocalDate fecha,
+                                         LocalTime inicio, LocalTime fin, Cita propia) {
+        List<Cita> citas = new CitaDAO(em).ocupadasDePaciente(idPaciente, fecha);
+        if (ReglasCita.cruce(citas, inicio, fin, propia).isPresent()) {
+            throw new ValidacionException(Map.of("inicio",
+                    "El paciente ya tiene otra cita en ese horario. Elige una hora diferente."));
         }
     }
 

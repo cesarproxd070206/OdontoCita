@@ -15,6 +15,9 @@
     <div>
         <h1 class="h3 mb-1"><c:out value="${cita.paciente.nombreCompleto}"/></h1>
         <%@ include file="/WEB-INF/plantilla/estado-pago.jspf" %>
+        <c:if test="${a.cubierta}">
+            <div class="small text-secondary mt-1">Dentro del <a href="${ctx}/planes?accion=ver&amp;id=${a.plan.id}">plan ${a.plan.numeroTexto}</a>: la pagan sus cuotas, no se cobra aparte.</div>
+        </c:if>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <c:if test="${puedeCobrar}">
@@ -68,7 +71,7 @@
                         <dt class="col-5 fw-normal text-secondary">Medio</dt>
                         <dd class="col-7">${pago.metodo.texto}<c:if test="${not empty pago.referencia}"> · <span class="font-monospace"><c:out value="${pago.referencia}"/></span></c:if></dd>
                         <dt class="col-5 fw-normal text-secondary">Por</dt>
-                        <dd class="col-7 mb-0"><c:out value="${pago.usuario.username}"/></dd>
+                        <dd class="col-7 mb-0"><c:out value="${pago.usuario.nombreVisible}"/></dd>
                     </dl>
                 </c:if>
                 <%-- Observaciones: dato clínico, solo para el odontólogo --%>

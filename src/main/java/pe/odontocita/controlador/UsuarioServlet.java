@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import pe.odontocita.modelo.Usuario;
 import pe.odontocita.negocio.AccesoDenegadoException;
 import pe.odontocita.negocio.Formulario;
 import pe.odontocita.negocio.NegocioException;
@@ -13,7 +14,7 @@ import pe.odontocita.negocio.ValidacionException;
 
 /**
  * RF03: cuentas de usuario.
- * GET listar · nuevo · clave (restablecer contraseña)   POST crear · clave · activar · desactivar
+ * GET listar · nuevo · clave (restablecer contraseña) · nombre   POST crear · clave · nombre · activar · desactivar
  */
 @WebServlet("/admin/usuarios")
 public class UsuarioServlet extends ServletBase {
@@ -33,6 +34,12 @@ public class UsuarioServlet extends ServletBase {
                 case "clave":
                     request.setAttribute("cuenta", negocio.obtener(entero(request, "id"), usuario(request)));
                     mostrar(request, response, "admin/usuario-clave.jsp");
+                    break;
+                case "nombre":
+                    Usuario cuenta = negocio.obtener(entero(request, "id"), usuario(request));
+                    request.setAttribute("cuenta", cuenta);
+                    request.setAttribute("f", new Formulario().poner("nombreCompleto", cuenta.getNombreCompleto()));
+                    mostrar(request, response, "admin/usuario-nombre.jsp");
                     break;
                 default:
                     request.setAttribute("usuarios", negocio.listar(usuario(request)));
@@ -77,6 +84,20 @@ public class UsuarioServlet extends ServletBase {
                         request.setAttribute("errores", e.getErrores());
                         request.setAttribute("cuenta", negocio.obtener(id, usuario(request)));
                         mostrar(request, response, "admin/usuario-clave.jsp");
+                    }
+                    break;
+                case "nombre":
+                    int idCuenta = entero(request, "id");
+                    Formulario nombre = Formulario.desde(request.getParameterMap());
+                    try {
+                        negocio.cambiarNombre(idCuenta, nombre, usuario(request));
+                        exito(request, "Nombre actualizado.");
+                        ir(request, response, RUTA);
+                    } catch (ValidacionException e) {
+                        request.setAttribute("errores", e.getErrores());
+                        request.setAttribute("cuenta", negocio.obtener(idCuenta, usuario(request)));
+                        request.setAttribute("f", nombre);
+                        mostrar(request, response, "admin/usuario-nombre.jsp");
                     }
                     break;
                 case "activar":

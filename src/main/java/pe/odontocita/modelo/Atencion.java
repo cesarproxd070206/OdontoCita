@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
@@ -55,6 +56,11 @@ public class Atencion {
     @Column(name = "estado_pago", nullable = false, length = 10)
     private EstadoPago estadoPago = EstadoPago.PENDIENTE;
 
+    /** Plan que cubre esta atención; vacío si se cobra aparte. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_plan")
+    private PlanTratamiento plan;
+
     /** Si dos personas la modifican a la vez, la segunda recibe un error en vez de pisar la primera. */
     @Version
     @Column(nullable = false)
@@ -89,9 +95,28 @@ public class Atencion {
         detalle.setAtencion(null);
     }
 
-    /** RN09: solo una atención pendiente de cobro se corrige. */
+    /** Por cobrar: solo esta se cobra en /pagos. */
     public boolean isPendiente() {
         return estadoPago == EstadoPago.PENDIENTE;
+    }
+
+    /** RN09: se corrige mientras no esté cobrada (por cobrar o cubierta por un plan). */
+    public boolean isCorregible() {
+        return estadoPago != EstadoPago.PAGADA;
+    }
+
+    public boolean isCubierta() {
+        return estadoPago == EstadoPago.CUBIERTA;
+    }
+
+    /** La deja dentro del plan: no se cobra aparte (chk_atencion_plan exige los dos datos juntos). */
+    public void cubrirCon(PlanTratamiento plan) {
+        this.plan = plan;
+        this.estadoPago = EstadoPago.CUBIERTA;
+    }
+
+    public PlanTratamiento getPlan() {
+        return plan;
     }
 
     /** RN07: el total es la suma de cantidad × precio de cada detalle. Lo calcula el servidor, no el navegador. */
