@@ -19,6 +19,7 @@ public class InicioServlet extends ServletBase {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("hoy", Reloj.fechaLarga(Reloj.hoy()));  // "Sábado 24 de octubre de 2026"
+        request.setAttribute("ahora", Reloj.ahora());  // para saber qué citas ya se pueden atender (RN04)
         for (Map.Entry<String, Object> dato : negocio.datos(usuario(request)).entrySet()) {
             request.setAttribute(dato.getKey(), dato.getValue());
         }

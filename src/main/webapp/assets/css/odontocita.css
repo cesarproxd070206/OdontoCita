@@ -75,3 +75,12 @@ body {
 
 /* Observaciones clínicas: respeta los saltos de línea que escribió el odontólogo */
 .texto-con-saltos { white-space: pre-line; }
+
+/* Menú: cada opción en una sola línea (sin esto, con el menú del administrador a 1366 px
+   el ícono quedaba encima del texto). Por debajo de 1200 px el menú se recoge en el botón ☰;
+   entre 1200 y 1399 px se juntan un poco las opciones para que entren en una línea. */
+.navbar .nav-link, .navbar .btn { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-expand-xl .navbar-nav .nav-link { padding-left: .45rem; padding-right: .45rem; }
+    .navbar-brand { margin-right: .75rem; }
+}

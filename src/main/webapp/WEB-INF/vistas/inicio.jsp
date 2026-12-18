@@ -98,6 +98,7 @@
                         <c:if test="${not u.odontologo}"><th scope="col">Odontólogo</th></c:if>
                         <th scope="col">Motivo</th>
                         <th scope="col">Estado</th>
+                        <c:if test="${u.odontologo}"><th scope="col"><span class="visually-hidden">Acciones</span></th></c:if>
                     </tr>
                     </thead>
                     <tbody>
@@ -115,6 +116,19 @@
                             <c:if test="${not u.odontologo}"><td><c:out value="${c.odontologo.nombreCompleto}"/></td></c:if>
                             <td class="text-secondary"><c:out value="${c.motivo}"/></td>
                             <td><span class="badge estado-${c.estado}">${c.estado.texto}</span></td>
+                            <%-- El odontólogo atiende desde aquí, sin pasar por la agenda (RN04: desde que empieza la cita) --%>
+                            <c:if test="${u.odontologo}">
+                                <td class="text-end text-nowrap">
+                                    <c:if test="${c.puedeAtender(ahora)}">
+                                        <a class="btn btn-sm btn-odonto" href="${pageContext.request.contextPath}/atenciones?accion=registrar&amp;cita=${c.id}">
+                                            <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Atender</a>
+                                    </c:if>
+                                    <c:if test="${c.estado == 'ATENDIDA'}">
+                                        <a class="btn btn-sm btn-outline-success" href="${pageContext.request.contextPath}/atenciones?accion=ver&amp;cita=${c.id}">
+                                            <i class="bi bi-clipboard2-check" aria-hidden="true"></i> Ver atención</a>
+                                    </c:if>
+                                </td>
+                            </c:if>
                         </tr>
                     </c:forEach>
                     </tbody>
